@@ -434,13 +434,13 @@ class ProjectedHyperSphericalDiffusionModel:
                 s = tt/threshold**2
                 w = np.minimum(np.maximum((s - s0) / (s1 - s0), 0), 1)
                 fpt_lt = hsdm_long_t_fpt_z(tt, threshold, sigma=sigma)
-                fpt_st = 1/threshold**2 * hsdm_short_t_fpt_z(tt/threshold**2, 0.1**8/threshold**2)   
+                fpt_st = sigma**2/threshold**2 * hsdm_short_t_fpt_z(sigma**2 * tt/threshold**2, sigma**2 * 0.1**8/threshold**2)   
             else:
                 T = np.arange(0, tt.max()+0.05, 0.05)
                 s = T/threshold**2
                 w = np.minimum(np.maximum((s - s0) / (s1 - s0), 0), 1)
                 fpt_lt = hsdm_long_t_fpt_z(T, threshold, sigma=sigma)
-                fpt_st = 1/threshold**2 * hsdm_short_t_fpt_z(T/threshold**2, 0.1**8/threshold**2)   
+                fpt_st = sigma**2/threshold**2 * hsdm_short_t_fpt_z(sigma**2 * T/threshold**2, sigma**2 * 0.1**8/threshold**2)   
             fpt_z =  (1 - w) * fpt_st + w * fpt_lt
         elif self.threshold_dynamic == 'linear':
             a = threshold - decay*tt
@@ -477,7 +477,7 @@ class ProjectedHyperSphericalDiffusionModel:
                 x1 = np.sin(theta1_mu) * np.sin(theta[:, 0]) * np.cos(theta2_mu) * np.cos(theta[:, 1])
                 term1 = np.exp(a * norm_mu * (x0 + x1) / sigma**2)
                 term2 = iv(0, a * norm_mu * np.sin(theta1_mu) * np.sin(theta[:, 0]) * np.sin(theta2_mu) * np.sin(theta[:, 1])/sigma**2)
-                term3 = -0.5 * norm_mu**2 * tt
+                term3 = -0.5 * norm_mu**2 * tt / sigma**2
                 
                 log_density = np.log(2*np.pi) + np.log(term1) + np.log(term2) + term3 + np.log(fpt_z)
             else:
@@ -572,9 +572,10 @@ class ProjectedHyperSphericalDiffusionModel:
                             p2 = (threshold_function(tt[i]-eps) * np.cos(theta[i, 0]) * s_v2 + drift_vec[i, 0])**2 / c2
                             p3 = (threshold_function(tt[i]-eps) * np.sin(theta[i, 0]) * np.cos(theta[i, 1]) * s_v2 + drift_vec[i, 1])**2 / c2
 
-                        term1 = 2*np.pi * iv(0, 2*c1 * drift_vec[:, 2]/c2)
+                        term1 = 2*np.pi * iv(0, 2*c1 * drift_vec[i, 2]/c2)
                         term2 = 1/(s_v2 * (tt[i] - eps) + 1)**2
-                        p4 = (norm_mu**2)/(2*s_v2)
+                        p1 = (c1**2 + drift_vec[i, 2]**2)/c2
+                        p4 = (norm_mu[i]**2)/(2*s_v2)
                         term3 = np.exp(p1 + p2 + p3 - p4)
                         integrand = term1 * term2 * term3 * np.interp(tt[i]-eps, T, fpt_z)/s_t
 
