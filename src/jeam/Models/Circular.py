@@ -1,8 +1,7 @@
 import numpy as np
 import pandas as pd
-from scipy.special import iv
+from scipy.special import logsumexp, roots_legendre
 
-from ..utility.helpers import trapz_1d
 from ..utility.simulators import simulate_CDM_trial, simulate_custom_threshold_CDM_trial
 from ..utility.fpts import cdm_short_t_fpt_z, cdm_long_t_fpt_z, ie_fpt_linear, ie_fpt_exponential, ie_fpt_hyperbolic, ie_fpt_custom
 
@@ -46,7 +45,7 @@ class CircularDiffusionModel:
         s_v : float, optional
             The standard deviation of drift variability (default is 0)
         s_t : float, optional
-            The standard deviation of non-decision time variability (default is 0)
+            Width of the uniform non-decision time interval [ndt, ndt + s_t] (default is 0)
         sigma : float, optional
             The diffusion coefficient (default is 1)
         dt : float, optional
@@ -132,7 +131,7 @@ class CircularDiffusionModel:
         s_v : float, optional
             The standard deviation of drift variability (default is 0)
         s_t : float, optional
-            The standard deviation of non-decision time variability (default is 0)
+            Width of the uniform non-decision time interval [ndt, ndt + s_t] (default is 0)
         sigma : float, optional
             The diffusion coefficient (default is 1)
         approximation_step : float, optional
@@ -144,49 +143,87 @@ class CircularDiffusionModel:
             The joint log-probability density evaluated at (rt, theta) with same shape as rt and theta
         '''
 
-        if drift_vec.ndim == 1:
-            drift_vec = drift_vec * np.ones((rt.shape[0], 2))
-
-        if drift_vec.shape[1] != 2 or drift_vec.ndim != 2:
+        rt = np.asarray(rt, dtype=float)
+        theta = np.asarray(theta, dtype=float)
+        drift_vec = np.asarray(drift_vec, dtype=float)
+        if rt.ndim != 1 or theta.shape != rt.shape:
+            raise ValueError("rt and theta must be matching 1-D arrays")
+        if drift_vec.shape == (2,):
+            drift_vec = np.broadcast_to(drift_vec, (rt.size, 2))
+        if drift_vec.shape != (rt.size, 2):
             raise ValueError("drift_vec must have shape (2,) or (n_samples, 2)")
+        if s_t < 0:
+            raise ValueError("s_t must be non-negative")
 
-        tt = np.maximum(rt - ndt, 0)
+        elapsed = rt - ndt
+        last = elapsed.copy()
+        if self.threshold_dynamic == "linear" and decay > 0:
+            last = np.minimum(elapsed, threshold / decay)
 
+        log_floor = np.log(1e-14)
+        result = np.full(rt.shape, log_floor)
+        if s_t == 0:
+            valid = (elapsed > 0) & (elapsed == last)
+        else:
+            # Offset u in [0,s_t] must give a feasible decision time elapsed-u.
+            # The lower offset is positive if the linear bound already closed.
+            width = np.minimum(elapsed, s_t) - (elapsed - last)
+            valid = width > 0
+        if not np.any(valid):
+            return result
+
+        time = last[valid]
+        angle = theta[valid]
+        drift = drift_vec[valid]
+        if s_t > 0:
+            nodes, weights = roots_legendre(max(20, int(np.ceil(s_t / 0.02))))
+            time = (time[:, None] - width[valid, None] * (nodes + 1) / 2).ravel()
+            angle = np.repeat(angle, len(nodes))
+            drift = np.repeat(drift, len(nodes), axis=0)
+
+        log_density = self._decision_lpdf(
+            time, angle, drift, threshold, decay, threshold_function,
+            dt_threshold_function, s_v, sigma, approximation_step,
+        )
+        if s_t > 0:
+            # Transform the integration interval but retain the uniform density 1/s_t.
+            log_density = (logsumexp(log_density.reshape(-1, len(nodes)),
+                                     axis=1, b=weights / 2)
+                           + np.log(width[valid] / s_t))
+        result[valid] = np.maximum(log_density, log_floor)
+        return result
+
+    def _decision_lpdf(self, tt, theta, drift_vec, threshold, decay, threshold_function,
+                       dt_threshold_function, s_v, sigma, approximation_step):
+        """Joint log density for positive decision times and response angles."""
         # first-passage time density of zero drift process
-        if self.threshold_dynamic == 'fixed':
+        if self.threshold_dynamic == 'fixed' or (self.threshold_dynamic == 'linear' and decay == 0):
             a = threshold
             s0 = 0.002
             s1 = 0.02
-            if s_t == 0:
-                s = tt/threshold**2
-                w = np.minimum(np.maximum((s - s0) / (s1 - s0), 0), 1)
-                fpt_lt = cdm_long_t_fpt_z(tt, threshold, sigma=sigma)
-                fpt_st = sigma**2/threshold**2 * cdm_short_t_fpt_z(sigma**2 * tt/threshold**2, sigma**2 * 0.1**8/threshold**2)   
-            else:
-                T = np.arange(0, tt.max()+0.05, 0.05)
-                s = T/threshold**2
-                w = np.minimum(np.maximum((s - s0) / (s1 - s0), 0), 1)
-                fpt_lt = cdm_long_t_fpt_z(T, threshold, sigma=sigma)
-                fpt_st = sigma**2/threshold**2 * cdm_short_t_fpt_z(sigma**2 * T/threshold**2, sigma**2 * 0.1**8/threshold**2)   
+            s = tt/threshold**2
+            w = np.minimum(np.maximum((s - s0) / (s1 - s0), 0), 1)
+            fpt_lt = cdm_long_t_fpt_z(tt, threshold, sigma=sigma)
+            fpt_st = sigma**2/threshold**2 * cdm_short_t_fpt_z(sigma**2 * tt/threshold**2, sigma**2 * 0.1**8/threshold**2)
             fpt_z =  (1 - w) * fpt_st + w * fpt_lt
         elif self.threshold_dynamic == 'linear':
             a = threshold - decay*tt
-            T_max = min(rt.max(), threshold/decay)
+            T_max = min(tt.max(), threshold/decay)
             g_z, T = ie_fpt_linear(threshold, decay, 2*sigma**2, 0.000001, sigma=2*sigma**2, dt=approximation_step, T_max=T_max)
             fpt_z = np.interp(tt, T, g_z)
         elif self.threshold_dynamic == 'exponential':
             a = threshold * np.exp(-decay*tt)
-            g_z, T = ie_fpt_exponential(threshold, decay, 2*sigma**2, 0.000001, sigma=2*sigma**2, dt=approximation_step, T_max=rt.max())
+            g_z, T = ie_fpt_exponential(threshold, decay, 2*sigma**2, 0.000001, sigma=2*sigma**2, dt=approximation_step, T_max=tt.max())
             fpt_z = np.interp(tt, T, g_z)
         elif self.threshold_dynamic == 'hyperbolic':
             a = threshold / (1 + decay*tt)
-            g_z, T = ie_fpt_hyperbolic(threshold, decay, 2*sigma**2, 0.000001, sigma=2*sigma**2, dt=approximation_step, T_max=rt.max())
+            g_z, T = ie_fpt_hyperbolic(threshold, decay, 2*sigma**2, 0.000001, sigma=2*sigma**2, dt=approximation_step, T_max=tt.max())
             fpt_z = np.interp(tt, T, g_z)
         elif self.threshold_dynamic == 'custom':
             threshold_function2 = lambda t: threshold_function(t)**2
             dt_threshold_function2 = lambda t: 2 * dt_threshold_function(t) * threshold_function(t)
             a = threshold_function(tt)
-            g_z, T = ie_fpt_custom(threshold_function2, dt_threshold_function2, 2*sigma**2, 0.000001, sigma=2*sigma**2, dt=approximation_step, T_max=rt.max())
+            g_z, T = ie_fpt_custom(threshold_function2, dt_threshold_function2, 2*sigma**2, 0.000001, sigma=2*sigma**2, dt=approximation_step, T_max=tt.max())
             fpt_z = np.interp(tt, T, g_z)
 
         fpt_z = np.maximum(fpt_z, 0.1**14)
@@ -197,84 +234,16 @@ class CircularDiffusionModel:
             mu_dot_x0 = drift_vec[:, 0] * np.cos(theta)
             mu_dot_x1 = drift_vec[:, 1] * np.sin(theta)
 
-            if s_t == 0:
-                # No non-decision time variability
-                term1 = a * (mu_dot_x0 + mu_dot_x1) / sigma**2
-                term2 = 0.5 * (drift_vec[:, 0]**2 + drift_vec[:, 1]**2) * tt / sigma**2
-                log_density = term1 - term2 + np.log(fpt_z) - np.log(2*np.pi)
-            else:
-                # With non-decision time variability
-                log_density = np.log(0.1**14) * np.ones(rt.shape[0])
-                eps = np.linspace(0, s_t, max(2, int(s_t//0.02)))
-                norm2_drift = drift_vec[:, 0]**2 + drift_vec[:, 1]**2
-                mu_dot_x = (mu_dot_x0 + mu_dot_x1) / sigma**2
-                for i in range(rt.shape[0]):
-                    if tt[i] - s_t > 0:
-                        if self.threshold_dynamic == 'fixed':
-                            integrand = np.exp(- 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density =  np.exp(threshold * mu_dot_x[i]) * trapz_1d(integrand, eps) * 0.5/np.pi
-                        elif self.threshold_dynamic == 'linear':
-                            integrand = np.exp((threshold - decay * (tt[i] - eps)) * mu_dot_x[i] - 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = trapz_1d(integrand, eps) * 0.5/np.pi
-                        elif self.threshold_dynamic == 'exponential':
-                            integrand = np.exp(threshold*np.exp(-decay * (tt[i] - eps)) * mu_dot_x[i] - 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = trapz_1d(integrand, eps) * 0.5/np.pi
-                        elif self.threshold_dynamic == 'hyperbolic':
-                            integrand = np.exp(threshold/(1  + decay * (tt[i] - eps)) * mu_dot_x[i] - 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = trapz_1d(integrand, eps) * 0.5/np.pi
-                        elif self.threshold_dynamic == 'custom':
-                            integrand = np.exp(threshold_function(tt[i] - eps) * mu_dot_x[i] - 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = trapz_1d(integrand, eps) * 0.5/np.pi
-                        
-                        if density > 0.1**14:
-                            log_density[i] = np.log(density)
-
+            term1 = a * (mu_dot_x0 + mu_dot_x1) / sigma**2
+            term2 = 0.5 * (drift_vec[:, 0]**2 + drift_vec[:, 1]**2) * tt / sigma**2
+            log_density = term1 - term2 + np.log(fpt_z) - np.log(2*np.pi)
         else:
-            # With drift variability
-            if s_t == 0:
-                # No non-decision time variability     
-                s_v2 = s_v**2
-                x0 =  a * np.cos(theta)
-                x1 =  a * np.sin(theta)
-                fixed = 1/(np.sqrt(s_v2/sigma**2 * tt + 1))
-                exponent0 = -0.5*drift_vec[:, 0]**2/s_v2 + 0.5*(x0 * s_v2/sigma**2 + drift_vec[:, 0])**2 / (s_v2 * (s_v2/sigma**2 * tt + 1))
-                exponent1 = -0.5*drift_vec[:, 1]**2/s_v2 + 0.5*(x1 * s_v2/sigma**2 + drift_vec[:, 1])**2 / (s_v2 * (s_v2/sigma**2 * tt + 1))
+            s_v2 = s_v**2
+            x0 =  a * np.cos(theta)
+            x1 =  a * np.sin(theta)
+            fixed = 1/(np.sqrt(s_v2/sigma**2 * tt + 1))
+            exponent0 = -0.5*drift_vec[:, 0]**2/s_v2 + 0.5*(x0 * s_v2/sigma**2 + drift_vec[:, 0])**2 / (s_v2 * (s_v2/sigma**2 * tt + 1))
+            exponent1 = -0.5*drift_vec[:, 1]**2/s_v2 + 0.5*(x1 * s_v2/sigma**2 + drift_vec[:, 1])**2 / (s_v2 * (s_v2/sigma**2 * tt + 1))
+            log_density = 2*np.log(fixed) + exponent0 + exponent1 + np.log(fpt_z) - np.log(2*np.pi)
 
-                log_density = 2*np.log(fixed) + exponent0 + exponent1 + np.log(fpt_z) - np.log(2*np.pi)
-            else:
-                # With non-decision time variability
-                log_density = np.log(0.1**14) * np.ones(rt.shape[0])
-                eps = np.linspace(0, s_t, max(2, int(s_t//0.02)))
-                s_v2 = s_v**2
-                for i in range(rt.shape[0]):
-                    if tt[i] - s_t > 0:
-                        if self.threshold_dynamic == 'fixed':
-                            x0 =  threshold * np.cos(theta[i])
-                            x1 =  threshold * np.sin(theta[i])
-                        elif self.threshold_dynamic == 'linear':
-                            x0 =  (threshold - decay * (tt[i]-eps)) * np.cos(theta[i])
-                            x1 =  (threshold - decay * (tt[i]-eps)) * np.sin(theta[i])
-                        elif self.threshold_dynamic == 'exponential':
-                            x0 =  (threshold * np.exp(-decay * (tt[i]-eps))) * np.cos(theta[i])
-                            x1 =  (threshold * np.exp(-decay * (tt[i]-eps))) * np.sin(theta[i])
-                        elif self.threshold_dynamic == 'hyperbolic':
-                            x0 =  (threshold / (1 + decay * (tt[i]-eps))) * np.cos(theta[i])
-                            x1 =  (threshold / (1 + decay * (tt[i]-eps))) * np.sin(theta[i])
-                        elif self.threshold_dynamic == 'custom':
-                            x0 =  threshold_function(tt[i]-eps) * np.cos(theta[i])
-                            x1 =  threshold_function(tt[i]-eps) * np.sin(theta[i])
-                        fixed = 1/(np.sqrt(s_v2/sigma**2 * (tt[i]-eps) + 1))
-                        exponent0 = -0.5*drift_vec[i, 0]**2/s_v2 + 0.5*(x0 * s_v2/sigma**2 + drift_vec[i, 0])**2 / (s_v2 * (s_v2/sigma**2 * (tt[i]-eps) + 1))
-                        exponent1 = -0.5*drift_vec[i, 1]**2/s_v2 + 0.5*(x1 * s_v2/sigma**2 + drift_vec[i, 1])**2 / (s_v2 * (s_v2/sigma**2 * (tt[i]-eps) + 1))
-
-                        integrand = fixed**2 * np.exp(exponent0 + exponent1) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                        density = trapz_1d(integrand, eps) * 0.5/np.pi
-                        if density > 0.1**14:
-                            log_density[i] = np.log(density)
-
-        log_density[rt - ndt - s_t <= 0] = np.log(0.1**14)
-        log_density = np.maximum(log_density, np.log(0.1**14))
-            
         return log_density
-
-    
