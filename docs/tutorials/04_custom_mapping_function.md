@@ -50,24 +50,43 @@ outcome = np.random.uniform(10, 20, n_sample)
 
 ## 4. Define the custom mapping and simulate data
 
-### Utility model
+### Mapping probability and outcome to drift angle
 
-We define subjective utility as:
-
-$$u = p \cdot x^{\alpha},$$
-
-where $\alpha$ is a utility power parameter.
-
-### Mapping utility to drift angle
-
-We map utility to a drift angle \(\theta_{\mu}\) over the response range:
+We map utility to a drift angle $\theta_{\mu}$ over the response range:
 
 $$
-\theta_{\mu} = \frac{u}{\text{max response range}} \times \pi
-= \frac{u}{20} \times \pi.
+\theta_{\mu} = p \times \big(\frac{x}{\text{max response range}}\big)^{\alpha} \times \pi
+= p \times \big(\frac{x}{20}\big)^{\alpha} \times \pi,
 $$
 
-This mapping function is introduced by [Kvam & Busemeyer (2020)](https://doi.org/10.1037/rev0000215)
+where $\alpha$ is a utility power parameter. This mapping function is introduced by [Kvam & Busemeyer (2020)](https://doi.org/10.1037/rev0000215)
+
+```python
+plt.figure(figsize=(9, 4), layout='constrained')
+x = np.linspace(0, 20, 1000)
+
+plt.subplot(1, 3, 1)
+plt.title(r"Utility power $(\alpha) = 0.5$")
+plt.plot(x, 0.3 * (x/20)**0.5 * np.pi)
+plt.plot(x, 0.5 * (x/20)**0.5 * np.pi)
+plt.plot(x, 0.7 * (x/20)**0.5 * np.pi)
+plt.ylabel(r"Drift angle $(\theta_{\mu})$")
+plt.xlabel(r"Outcome $(x)$")
+
+plt.subplot(1, 3, 2)
+plt.title(r"Utility power $(\alpha) = 1.0$")
+plt.plot(x, 0.3 * (x/20)**1 * np.pi)
+plt.plot(x, 0.5 * (x/20)**1 * np.pi)
+plt.plot(x, 0.7 * (x/20)**1 * np.pi)
+plt.xlabel(r"Outcome $(x)$")
+
+plt.subplot(1, 3, 3)
+plt.title(r"Utility power $(\alpha) = 1.5$")
+plt.plot(x, 0.3 * (x/20)**1.5 * np.pi)
+plt.plot(x, 0.5 * (x/20)**1.5 * np.pi)
+plt.plot(x, 0.7 * (x/20)**1.5 * np.pi);
+plt.xlabel(r"Outcome $(x)$");
+```
 
 ### Drift vector (trial-wise)
 
@@ -87,11 +106,8 @@ drift_magnitude = 2.0
 ndt = 0.25
 max_response_range = 20.0
 
-# Trial-wise subjective utility
-subjective_utility = probability * outcome**utility_power
-
-# Custom mapping: utility -> drift angle
-drift_angles = subjective_utility / max_response_range * np.pi
+# Custom mapping: probability and outcome -> drift angle
+drift_angles = probability * (outcome / max_response_range)**utility_power * np.pi
 
 # Trial-wise drift vectors
 drift_vectors = drift_magnitude * np.c_[np.cos(drift_angles), 
@@ -144,11 +160,8 @@ def negative_log_likelihood(params, rt, theta, probability, outcome, model):
     drift_magnitude = params[2]
     utility_power = params[3]
 
-    # Trial-wise utility
-    subjective_utility = probability * outcome**utility_power
-
-    # Custom mapping: utility -> drift angle (bounded scale [0, 20])
-    drift_angles = subjective_utility / 20.0 * np.pi
+    # Custom mapping: probability and outcome -> drift angle (bounded scale [0, 20])
+    drift_angles = probability * (outcome / 20.0)**utility_power * np.pi
 
     # Trial-wise drift vectors
     drift_vectors = drift_magnitude * np.c_[np.cos(drift_angles), 
