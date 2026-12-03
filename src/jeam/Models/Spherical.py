@@ -443,6 +443,7 @@ class ProjectedSphericalDiffusionModel:
                 fpt_lt = sdm_long_t_fpt_z(T, threshold, sigma=sigma)
                 fpt_st = sigma**2/threshold**2 * sdm_short_t_fpt_z(sigma**2 * T/threshold**2, sigma**2 * 0.1**8/threshold**2)   
             fpt_z =  (1 - w) * fpt_st + w * fpt_lt
+            fpt_z /= np.sqrt(np.pi/2)
         elif self.threshold_dynamic == 'linear':
             a = threshold - decay*tt
             T_max = min(rt.max(), threshold/decay)
@@ -489,31 +490,36 @@ class ProjectedSphericalDiffusionModel:
                             term2 = iv(0, threshold/sigma**2 * norm_mu[i] * np.sin(theta_mu[i]) * np.sin(theta[i]))
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps) / sigma**2
                             integrand = np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * term1 * term2 * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * term1 * term2 * trapz_1d(integrand, eps)
+                            density = 0.5*np.sin(theta[i]) * term1 * term2 * trapz_1d(integrand, eps)
                         elif self.threshold_dynamic == 'linear':
                             term1 = np.exp((threshold - decay * (tt[i] - eps))/sigma**2 * norm_mu[i] * np.cos(theta_mu[i]) * np.cos(theta[i]))
                             term2 = iv(0, (threshold - decay * (tt[i] - eps))/sigma**2 * norm_mu[i] * np.sin(theta_mu[i]) * np.sin(theta[i]))
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps) / sigma**2
                             integrand = term1 * term2 * np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * trapz_1d(integrand, eps)
+                            density = 0.5*np.sin(theta[i]) * trapz_1d(integrand, eps)
                         elif self.threshold_dynamic == 'exponential':
                             term1 = np.exp(threshold*np.exp(-decay * (tt[i] - eps))/sigma**2 * norm_mu[i] * np.cos(theta_mu[i]) * np.cos(theta[i]))
                             term2 = iv(0, threshold*np.exp(-decay * (tt[i] - eps))/sigma**2 * norm_mu[i] * np.sin(theta_mu[i]) * np.sin(theta[i]))
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps) / sigma**2
                             integrand = term1 * term2 * np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * trapz_1d(integrand, eps)
+                            density = 0.5*np.sin(theta[i]) * trapz_1d(integrand, eps)
                         elif self.threshold_dynamic == 'hyperbolic':
                             term1 = np.exp(threshold/(1  + decay * (tt[i] - eps))/sigma**2 * norm_mu[i] * np.cos(theta_mu[i]) * np.cos(theta[i]))
                             term2 = iv(0, threshold/(1  + decay * (tt[i] - eps))/sigma**2 * norm_mu[i] * np.sin(theta_mu[i]) * np.sin(theta[i]))
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps) / sigma**2
                             integrand = term1 * term2 * np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * trapz_1d(integrand, eps)
+                            density = 0.5*np.sin(theta[i]) * trapz_1d(integrand, eps)
                         elif self.threshold_dynamic == 'custom':
                             term1 = np.exp(threshold_function(tt[i] - eps)/sigma**2 * norm_mu[i] * np.cos(theta_mu[i]) * np.cos(theta[i]))
                             term2 = iv(0, threshold_function(tt[i] - eps)/sigma**2 * norm_mu[i] * np.sin(theta_mu[i]) * np.sin(theta[i]))
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps) / sigma**2
                             integrand = term1 * term2 * np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * trapz_1d(integrand, eps)
+                            density = 0.5*np.sin(theta[i]) * trapz_1d(integrand, eps)
                         if density > 0.1**14:
                             log_density[i] = np.log(density)
         else:
