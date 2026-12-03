@@ -166,6 +166,7 @@ class HyperSphericalDiffusionModel:
                 fpt_lt = hsdm_long_t_fpt_z(T, threshold, sigma=sigma)
                 fpt_st = sigma**2/threshold**2 * hsdm_short_t_fpt_z(sigma**2 * T/threshold**2, sigma**2 * 0.1**8/threshold**2)
             fpt_z =  (1 - w) * fpt_st + w * fpt_lt
+            fpt_z /= 2
         elif self.threshold_dynamic == 'linear':
             a = threshold - decay*tt
             T_max = min(rt.max(), threshold/decay)
@@ -199,7 +200,7 @@ class HyperSphericalDiffusionModel:
                 # No non-decision time variability
                 term1 = a * (mu_dot_x0 + mu_dot_x1 + mu_dot_x2 + mu_dot_x3) / sigma**2
                 term2 = 0.5 * (drift_vec[:, 0]**2 + drift_vec[:, 1]**2 + drift_vec[:, 2]**2 + drift_vec[:, 3]**2) * tt / sigma**2
-                log_density = term1 - term2 + np.log(fpt_z) - 2*np.log(2*np.pi)
+                log_density = term1 - term2 + np.log(fpt_z) - np.log(2*np.pi**2)
             else:
                 # With non-decision time variability
                 log_density = np.log(0.1**14) * np.ones(rt.shape[0])
@@ -211,19 +212,19 @@ class HyperSphericalDiffusionModel:
                     if tt[i] - s_t > 0:
                         if self.threshold_dynamic == 'fixed':
                             integrand = np.exp(- 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = np.exp(threshold * mu_dot_x[i]) * trapz_1d(integrand, eps) * (0.5/np.pi)**2
+                            density = np.exp(threshold * mu_dot_x[i]) * trapz_1d(integrand, eps) * (0.5/np.pi**2)
                         elif self.threshold_dynamic == 'linear':
                             integrand = np.exp((threshold - decay * (tt[i] - eps)) * mu_dot_x[i] - 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = trapz_1d(integrand, eps) * (0.5/np.pi)**2
+                            density = trapz_1d(integrand, eps) * (0.5/np.pi**2)
                         elif self.threshold_dynamic == 'exponential':
                             integrand = np.exp(threshold*np.exp(-decay * (tt[i] - eps)) * mu_dot_x[i] - 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = trapz_1d(integrand, eps) * (0.5/np.pi)**2
+                            density = trapz_1d(integrand, eps) * (0.5/np.pi**2)
                         elif self.threshold_dynamic == 'hyperbolic':
                             integrand = np.exp(threshold/(1  + decay * (tt[i] - eps)) * mu_dot_x[i] - 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = trapz_1d(integrand, eps) * (0.5/np.pi)**2
+                            density = trapz_1d(integrand, eps) * (0.5/np.pi**2)
                         elif self.threshold_dynamic == 'custom':
                             integrand = np.exp(threshold_function(tt[i] - eps) * mu_dot_x[i] - 0.5 * norm2_drift[i] * (tt[i] - eps)/sigma**2) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = trapz_1d(integrand, eps) * (0.5/np.pi)**2
+                            density = trapz_1d(integrand, eps) * (0.5/np.pi**2)
                         
                         if density > 0.1**14:
                             log_density[i] = np.log(density)
@@ -242,7 +243,7 @@ class HyperSphericalDiffusionModel:
                 exponent3 = -0.5*drift_vec[:, 3]**2/s_v2 + 0.5*(x3 * s_v2/sigma**2 + drift_vec[:, 3])**2 / (s_v2 * (s_v2/sigma**2 * tt + 1))
 
                 # the joint density of choice and RT for the full process
-                log_density = 4*np.log(fixed) + exponent0 + exponent1 + exponent2 + exponent3 + np.log(fpt_z) - 2*np.log(2*np.pi)
+                log_density = 4*np.log(fixed) + exponent0 + exponent1 + exponent2 + exponent3 + np.log(fpt_z) - np.log(2*np.pi**2)
             else:
                 log_density = np.log(0.1**14) * np.ones(rt.shape[0])
                 eps = np.linspace(0, s_t, max(2, int(s_t//0.02)))
@@ -281,7 +282,7 @@ class HyperSphericalDiffusionModel:
                         exponent3 = -0.5*drift_vec[i, 3]**2/s_v2 + 0.5*(x3 * s_v2/sigma**2 + drift_vec[i, 3])**2 / (s_v2 * (s_v2/sigma**2 * (tt[i] - eps) + 1))
 
                         integrand = fixed**4 * np.exp(exponent0 + exponent1 + exponent2 + exponent3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                        density = trapz_1d(integrand, eps) * (0.5/np.pi)**2
+                        density = trapz_1d(integrand, eps) * (0.5/np.pi**2)
                         if density > 0.1**14:
                             log_density[i] = np.log(density)
 
