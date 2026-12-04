@@ -527,7 +527,7 @@ def simulate_custom_threshold_PSDM_trial(threshold_function, drift_vec, ndt, sta
 
 
 @jit(nopython=True)
-def simulate_PHSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', decay=0, s_v=0, s_t=0, sigma=1, dt=0.001):
+def simulate_PHSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', decay=0, starting_point=np.zeros(3), s_v=0, s_t=0, sigma=1, dt=0.001):
     '''
     Simulate a single trial of the projected hyper spherical diffusion model (PHSDM).
 
@@ -543,6 +543,8 @@ def simulate_PHSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', d
         Type of threshold collapse. Default is 'fixed'.
     decay : float, optional
         Decay rate of the collapsing boundary. Default is 0.
+    starting_point : array_like, shape (3,), optional
+        The starting point for the evidence accumulation process. Default is [0, 0, 0].
     s_v : float, optional
         Standard deviation of drift rate variability. Default is 0.
     s_t : float, optional
@@ -561,6 +563,10 @@ def simulate_PHSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', d
     '''
 
     x = np.zeros((4,))
+    x[0] = 0.5*np.sqrt(2)*starting_point[2]
+    x[1] = 0.5*np.sqrt(2)*starting_point[2]
+    x[2] = starting_point[1]
+    x[3] = starting_point[0]
     muw = drift_vec[0]
     muz = drift_vec[1]
     eta = drift_vec[2]
