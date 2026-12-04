@@ -2,7 +2,7 @@ import numpy as np
 from numba import jit
 
 @jit(nopython=True)
-def simulate_CDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', decay=0, s_v=0, s_t=0, sigma=1, dt=0.001):
+def simulate_CDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', decay=0, starting_point=np.zeros(2), s_v=0, s_t=0, sigma=1, dt=0.001):
     '''
     Simulate a single trial of the circular diffusion model (CDM).
 
@@ -18,6 +18,8 @@ def simulate_CDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', dec
         Type of threshold collapse. Default is 'fixed'.
     decay : float, optional
         Decay rate of the collapsing boundary. Default is 0.
+    starting_point : array_like, shape (2,), optional
+        The starting point for the evidence accumulation process. Default is [0, 0].
     s_v : float, optional
         Standard deviation of drift rate variability. Default is 0.
     s_t : float, optional
@@ -34,7 +36,7 @@ def simulate_CDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', dec
     theta : float
         Response angle between [-pi, pi].
     '''
-    x = np.zeros((2,))
+    x = starting_point.copy()
     
     rt = 0
 
@@ -68,7 +70,7 @@ def simulate_CDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', dec
     return ndt_t+rt, theta
 
 
-def simulate_custom_threshold_CDM_trial(threshold_function, drift_vec, ndt, s_v=0, s_t=0, sigma=1, dt=0.001):
+def simulate_custom_threshold_CDM_trial(threshold_function, drift_vec, ndt, starting_point=np.zeros(2), s_v=0, s_t=0, sigma=1, dt=0.001):
     '''
     Simulate a single trial of the circular diffusion model (CDM) with a user defined threshold function.
 
@@ -80,8 +82,8 @@ def simulate_custom_threshold_CDM_trial(threshold_function, drift_vec, ndt, s_v=
         A two-dimensional array representing the drift vector.
     ndt : float
         A positive floating number representing the non-decision time.
-    drift_vec : array_like, shape (2,)
-        A two-dimensional array representing the drift vector.
+    starting_point : array_like, shape (2,), optional
+        The starting point for the evidence accumulation process. Default is [0, 0].
     s_v : float, optional
         Standard deviation of drift rate variability. Default is 0.
     s_t : float, optional
@@ -98,7 +100,7 @@ def simulate_custom_threshold_CDM_trial(threshold_function, drift_vec, ndt, s_v=
     theta : float
         Response angle between [-pi, pi].
     '''
-    x = np.zeros((2,))
+    x = starting_point.copy()
     
     rt = 0
 
