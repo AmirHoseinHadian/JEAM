@@ -26,7 +26,7 @@ class HyperSphericalDiffusionModel:
         else:
             raise ValueError("\'threshold_dynamic\' must be one of \'fixed\', \'linear\', \'exponential\', \'hyperbolic\', or \'custom\'. However, got \'{}\'".format(threshold_dynamic))
 
-    def simulate(self, drift_vec, ndt, threshold=1, decay=0, threshold_function=None, s_v=0, s_t=0, sigma=1, dt=0.001, n_sample=1):
+    def simulate(self, drift_vec, ndt, threshold=1, decay=0, threshold_function=None, starting_point=np.zeros(4), s_v=0, s_t=0, sigma=1, dt=0.001, n_sample=1):
         '''
         Simulate data from the Hyper-Spherical Diffusion Model
 
@@ -42,6 +42,8 @@ class HyperSphericalDiffusionModel:
             The threshold decay rate (default is 0)
         threshold_function : callable, if threshold_dynamic is 'custom'
             A function that takes time t and returns the threshold at time t
+        starting_point : array-like, shape (4,) or (n_samples, 4), optional
+            The starting point for the evidence accumulation process. Default is [0, 0, 0, 0].
         s_v : float, optional
             The standard deviation of drift variability (default is 0)
         s_t : float, optional
@@ -96,11 +98,12 @@ class HyperSphericalDiffusionModel:
             for n in range(n_sample):
                 RT[n], Choice[n, :] = simulate_HSDM_trial(threshold[n], drift_vec[n, :].astype(np.float64), ndt[n],
                                                           threshold_dynamic=self.threshold_dynamic, 
-                                                          decay=decay[n], s_v=s_v, s_t=s_t, sigma=sigma, dt=dt)
+                                                          decay=decay[n], starting_point=starting_point[n, :], s_v=s_v, s_t=s_t, sigma=sigma, dt=dt)
         else:
             for n in range(n_sample):
                 RT[n], Choice[n, :] = simulate_custom_threshold_HSDM_trial(threshold_function,
                                                                            drift_vec[n, :].astype(np.float64), ndt[n], 
+                                                                           starting_point=starting_point[n, :], 
                                                                            s_v=s_v, s_t=s_t, sigma=sigma, dt=dt)
         return pd.DataFrame(np.c_[RT, Choice], columns=['rt', 'response1', 'response2', 'response3'])
 

@@ -251,7 +251,7 @@ def simulate_custom_threshold_SDM_trial(threshold_function, drift_vec, ndt, star
 
 
 @jit(nopython=True)
-def simulate_HSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', decay=0, s_v=0, s_t=0, sigma=1, dt=0.001):
+def simulate_HSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', decay=0, starting_point=np.zeros(4), s_v=0, s_t=0, sigma=1, dt=0.001):
     '''
     Simulate a single trial of the hyper spherical diffusion model (HSDM).
 
@@ -267,6 +267,8 @@ def simulate_HSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', de
         Type of threshold collapse. Default is 'fixed'.
     decay : float, optional
         Decay rate of the collapsing boundary. Default is 0.
+    starting_point : array_like, shape (4,), optional
+        The starting point for the evidence accumulation process. Default is [0, 0, 0, 0].
     s_v : float, optional
         Standard deviation of drift rate variability. Default is 0.
     s_t : float, optional
@@ -283,7 +285,7 @@ def simulate_HSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', de
     theta : tuple
         A tuple of response angles (theta1, theta2, theta3); theta[0] and theta[1] between [0, pi], and theta[2] between [-pi, pi]
     '''
-    x = np.zeros((4,))
+    x = starting_point.copy()
     
     rt = 0
 
@@ -320,7 +322,7 @@ def simulate_HSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', de
 
     return ndt_t+rt, (theta1, theta2, theta3)
 
-def simulate_custom_threshold_HSDM_trial(threshold_function, drift_vec, ndt, s_v=0, s_t=0, sigma=1, dt=0.001):
+def simulate_custom_threshold_HSDM_trial(threshold_function, drift_vec, ndt, starting_point=np.zeros(4), s_v=0, s_t=0, sigma=1, dt=0.001):
     '''
     Simulate a single trial of the hyper spherical diffusion model (HSDM) with a user defined threshold function.
 
@@ -332,6 +334,8 @@ def simulate_custom_threshold_HSDM_trial(threshold_function, drift_vec, ndt, s_v
         A four-dimensional array representing the drift vector.
     ndt : float
         A positive floating number representing the non-decision time.
+    starting_point : array_like, shape (4,), optional
+        The starting point for the evidence accumulation process. Default is [0, 0, 0, 0].
     s_v : float, optional
         Standard deviation of drift rate variability. Default is 0.
     s_t : float, optional
@@ -348,7 +352,7 @@ def simulate_custom_threshold_HSDM_trial(threshold_function, drift_vec, ndt, s_v
     theta : tuple
         A tuple of response angles (theta1, theta2, theta3); theta[0] and theta[1] between [0, pi], and theta[2] between [-pi, pi]
     '''
-    x = np.zeros((4,))
+    x = starting_point.copy()
     
     rt = 0
 
