@@ -377,7 +377,7 @@ def simulate_custom_threshold_HSDM_trial(threshold_function, drift_vec, ndt, sta
     return ndt_t+rt, (theta1, theta2, theta3)
 
 @jit(nopython=True)
-def simulate_PSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', decay=0, s_v=0, s_t=0, sigma=1, dt=0.001):
+def simulate_PSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', decay=0, starting_point=np.zeros(2), s_v=0, s_t=0, sigma=1, dt=0.001):
     '''
     Simulate a single trial of the projected spherical diffusion model (PSDM).
 
@@ -393,6 +393,8 @@ def simulate_PSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', de
         Type of threshold collapse. Default is 'fixed'.
     decay : float, optional
         Decay rate of the collapsing boundary. Default is 0.
+    starting_point : array_like, shape (2,), optional
+        The starting point for the evidence accumulation process. Default is [0, 0].
     s_v : float, optional
         Standard deviation of drift rate variability. Default is 0.
     s_t : float, optional
@@ -410,6 +412,9 @@ def simulate_PSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', de
         Response angle between [0, pi]
     '''
     x = np.zeros((3,))
+    x[0] = 0.5*np.sqrt(2)*starting_point[1]
+    x[1] = 0.5*np.sqrt(2)*starting_point[1]
+    x[2] = starting_point[0]
     muz = drift_vec[0]
     eta = drift_vec[1]
     
@@ -454,7 +459,7 @@ def simulate_PSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', de
     
     return ndt_t+rt, theta
 
-def simulate_custom_threshold_PSDM_trial(threshold_function, drift_vec, ndt, s_v=0, s_t=0, sigma=1, dt=0.001):
+def simulate_custom_threshold_PSDM_trial(threshold_function, drift_vec, ndt, starting_point=np.zeros(2), s_v=0, s_t=0, sigma=1, dt=0.001):
     '''
     Simulate a single trial of the projected spherical diffusion model (PSDM) with a user defined threshold function.
 
@@ -466,6 +471,8 @@ def simulate_custom_threshold_PSDM_trial(threshold_function, drift_vec, ndt, s_v
         A two-dimensional array representing the drift vector.
     ndt : float
         A positive floating number representing the non-decision time.
+    starting_point : array_like, shape (2,), optional
+        The starting point for the evidence accumulation process. Default is [0, 0].
     s_v : float, optional
         Standard deviation of drift rate variability. Default is 0.
     s_t : float, optional
@@ -483,6 +490,9 @@ def simulate_custom_threshold_PSDM_trial(threshold_function, drift_vec, ndt, s_v
         Response angle between [0, pi]
     '''
     x = np.zeros((3,))
+    x[0] = 0.5*np.sqrt(2)*starting_point[1]
+    x[1] = 0.5*np.sqrt(2)*starting_point[1]
+    x[2] = starting_point[0]
     muz = drift_vec[0]
     eta = drift_vec[1]
     
