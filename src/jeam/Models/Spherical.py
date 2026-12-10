@@ -368,6 +368,11 @@ class ProjectedSphericalDiffusionModel:
         
         if threshold_function is not None and self.threshold_dynamic != 'custom':
             raise ValueError("threshold_function should be None when threshold_dynamic is not 'custom'")
+
+        if starting_point.ndim == 1:
+            starting_point = starting_point * np.ones((n_sample, 2))
+        elif starting_point.shape[0] != n_sample:
+            raise ValueError("Number of rows in starting_point must be equal to n_sample")
         
         if s_v < 0:
             raise ValueError("s_v must be non-negative")
