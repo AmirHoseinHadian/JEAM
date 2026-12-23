@@ -82,6 +82,11 @@ class SphericalDiffusionModel:
             decay = np.full((n_sample,), decay)
         elif len(decay) != n_sample:
             raise ValueError("Length of decay must be equal to n_sample")
+
+        if starting_point.ndim == 1:
+            starting_point = starting_point * np.ones((n_sample, 3))
+        elif starting_point.shape[0] != n_sample:
+            raise ValueError("Number of rows in starting_point must be equal to n_sample")
         
         if threshold_function is None and self.threshold_dynamic == 'custom':
             raise ValueError("threshold_function must be provided when threshold_dynamic is 'custom'")
