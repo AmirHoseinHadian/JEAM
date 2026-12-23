@@ -488,7 +488,7 @@ class ProjectedHyperSphericalDiffusionModel:
                 term3 = -0.5 * norm_mu**2 * tt / sigma**2
                 
                 # log_density = np.log(2*np.pi) + np.log(term1) + np.log(term2) + term3 + np.log(fpt_z)
-                log_density = np.log(np.sin(theta[:, 0])*np.sin(theta[:, 1])/np.pi) + np.log(term1) + np.log(term2) + term3 + np.log(fpt_z)
+                log_density = np.log(np.sin(theta[:, 0])*np.sin(theta[:, 1])/np.pi) + np.log(term1) + np.log(term2) + term3 + np.log(0.5*fpt_z)
             else:
                 # With non-decision time variability
                 log_density = np.log(0.1**14) * np.ones(rt.shape[0])
