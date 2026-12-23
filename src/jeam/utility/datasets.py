@@ -10,6 +10,17 @@ def _read_csv(filename, **kwargs):
     with resources.as_file(resource) as data_path:
         return pd.read_csv(data_path, **kwargs)
 
+def load_hadian2027():
+    '''
+    Load data from Hadian et al. (2027).
+
+    Returns
+    -------
+    pd.DataFrame
+        A dataframe containing the data with columns: 'subjectNumber', 'blockNumber', 'trialNumber', 'rt', 'numberOfStimulus', 'responseError'
+    '''
+    return _read_csv("HadianRasanan2027_exp1.csv", index_col=0)
+
 def load_fennell2023():
     '''
     Load data from experiment one in Fennell and Ratcliff (2023).
