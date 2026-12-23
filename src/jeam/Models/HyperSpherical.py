@@ -488,7 +488,7 @@ class ProjectedHyperSphericalDiffusionModel:
                 term3 = -0.5 * norm_mu**2 * tt / sigma**2
                 
                 # log_density = np.log(2*np.pi) + np.log(term1) + np.log(term2) + term3 + np.log(fpt_z)
-                log_density = np.log(np.sin(theta[:, 0])*np.sin(theta[:, 1])) + np.log(term1) + np.log(term2) + term3 + np.log(fpt_z)
+                log_density = np.log(np.sin(theta[:, 0])*np.sin(theta[:, 1])/np.pi) + np.log(term1) + np.log(term2) + term3 + np.log(fpt_z)
             else:
                 # With non-decision time variability
                 log_density = np.log(0.1**14) * np.ones(rt.shape[0])
@@ -502,7 +502,8 @@ class ProjectedHyperSphericalDiffusionModel:
                             term2 = iv(0, threshold * norm_mu[i] * np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.sin(theta2_mu[i]) * np.sin(theta[i, 1])/sigma**2)
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps)
                             integrand = np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * term1 * term2 * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * term1 * term2 * trapz_1d(integrand, eps)
+                            density = np.sin(theta[i, 0])*np.sin(theta[i, 1])/np.pi * term1 * term2 * trapz_1d(integrand, eps)
                         elif self.threshold_dynamic == 'linear':
                             x0 = np.cos(theta1_mu[i]) * np.cos(theta[i, 0])
                             x1 = np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.cos(theta2_mu[i]) * np.cos(theta[i, 1])
@@ -510,7 +511,8 @@ class ProjectedHyperSphericalDiffusionModel:
                             term2 = iv(0, (threshold - decay * (tt[i] - eps)) * norm_mu[i] * np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.sin(theta2_mu[i]) * np.sin(theta[i, 1])/sigma**2)
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps)
                             integrand = term1 * term2 * np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * trapz_1d(integrand, eps)
+                            density = np.sin(theta[i, 0])*np.sin(theta[i, 1])/np.pi * trapz_1d(integrand, eps)
                         elif self.threshold_dynamic == 'exponential':
                             x0 = np.cos(theta1_mu[i]) * np.cos(theta[i, 0])
                             x1 = np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.cos(theta2_mu[i]) * np.cos(theta[i, 1])
@@ -518,7 +520,8 @@ class ProjectedHyperSphericalDiffusionModel:
                             term2 = iv(0, threshold*np.exp(-decay * (tt[i] - eps)) * norm_mu[i] * np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.sin(theta2_mu[i]) * np.sin(theta[i, 1])/sigma**2)
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps)
                             integrand = term1 * term2 * np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * trapz_1d(integrand, eps)
+                            density = np.sin(theta[i, 0])*np.sin(theta[i, 1])/np.pi * trapz_1d(integrand, eps)
                         elif self.threshold_dynamic == 'hyperbolic':
                             x0 = np.cos(theta1_mu[i]) * np.cos(theta[i, 0])
                             x1 = np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.cos(theta2_mu[i]) * np.cos(theta[i, 1])
@@ -526,7 +529,8 @@ class ProjectedHyperSphericalDiffusionModel:
                             term2 = iv(0, threshold/(1  + decay * (tt[i] - eps)) * norm_mu[i] * np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.sin(theta2_mu[i]) * np.sin(theta[i, 1])/sigma**2)
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps)
                             integrand = term1 * term2 * np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * trapz_1d(integrand, eps)
+                            density = np.sin(theta[i, 0])*np.sin(theta[i, 1])/np.pi * trapz_1d(integrand, eps)
                         elif self.threshold_dynamic == 'custom':
                             x0 = np.cos(theta1_mu[i]) * np.cos(theta[i, 0])
                             x1 = np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.cos(theta2_mu[i]) * np.cos(theta[i, 1])
@@ -534,7 +538,8 @@ class ProjectedHyperSphericalDiffusionModel:
                             term2 = iv(0, threshold_function(tt[i] - eps) * norm_mu[i] * np.sin(theta1_mu[i]) * np.sin(theta[i, 0]) * np.sin(theta2_mu[i]) * np.sin(theta[i, 1])/sigma**2)
                             term3 = -0.5 * norm_mu[i]**2 * (tt[i] - eps)
                             integrand = term1 * term2 * np.exp(term3) * np.interp(tt[i]-eps, T, fpt_z)/s_t
-                            density = 2*np.pi * trapz_1d(integrand, eps)
+                            # density = 2*np.pi * trapz_1d(integrand, eps)
+                            density = np.sin(theta[i, 0])*np.sin(theta[i, 1])/np.pi * trapz_1d(integrand, eps)
                         if density > 0.1**14:
                             log_density[i] = np.log(density)
         else:
