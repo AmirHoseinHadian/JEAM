@@ -1,0 +1,1565 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Evidence Accumulation Models of Continuous Judgments (JEAM) - documentation">
+      
+      
+        <meta name="author" content="Amir Hosein Hadian">
+      
+      
+      
+        <link rel="prev" href="../05_collapsing_threshold_models/">
+      
+      
+        <link rel="next" href="../../api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../imgs/_logo/JEAM_icon_master.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Likelihood Free Inference - JEAM</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#likelihood-free-estimation-with-jeam-and-bayesflow" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="JEAM" class="md-header__button md-logo" aria-label="JEAM" data-md-component="logo">
+      
+  <img src="../../imgs/_logo/JEAM_icon_master.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            JEAM
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Likelihood Free Inference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/AmirHoseinHadian/JEAM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AmirHoseinHadian/JEAM
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../usage/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Usage
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../01_quickstart/" class="md-tabs__link">
+          
+  
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../api/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  API Reference
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="JEAM" class="md-nav__button md-logo" aria-label="JEAM" data-md-component="logo">
+      
+  <img src="../../imgs/_logo/JEAM_icon_master.svg" alt="logo">
+
+    </a>
+    JEAM
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/AmirHoseinHadian/JEAM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AmirHoseinHadian/JEAM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_design_spesification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_mixture_models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mixture Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_custom_mapping_function/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Mapping Function
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_collapsing_threshold_models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collapsing Threshold Models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Likelihood Free Inference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Likelihood Free Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-import-required-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Import required packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-define-the-model-and-priors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Define the model and priors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-writing-simulator-using-jeam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Writing simulator using JEAM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-generate-training-test-and-validation-datasets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Generate training, test, and validation datasets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-summarize-the-trials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Summarize the trials
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Summarize the trials">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#make-datasets-for-the-training-procedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make datasets for the training procedure:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-train-bayesflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Train BayesFlow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Train BayesFlow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#training-and-validation-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training and validation loss:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-estimate-an-example-participant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Estimate an example participant
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-check-recovery-on-test-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Check recovery on test dataset
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Check recovery on test dataset">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-is-the-starting-angle-hard-to-estimate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When is the starting angle hard to estimate?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-import-required-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Import required packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-define-the-model-and-priors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Define the model and priors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-writing-simulator-using-jeam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Writing simulator using JEAM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-generate-training-test-and-validation-datasets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Generate training, test, and validation datasets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-summarize-the-trials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Summarize the trials
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Summarize the trials">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#make-datasets-for-the-training-procedure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make datasets for the training procedure:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-train-bayesflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Train BayesFlow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Train BayesFlow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#training-and-validation-loss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training and validation loss:
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-estimate-an-example-participant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Estimate an example participant
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-check-recovery-on-test-dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Check recovery on test dataset
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Check recovery on test dataset">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-is-the-starting-angle-hard-to-estimate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When is the starting angle hard to estimate?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../01_quickstart/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Tutorials
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="likelihood-free-estimation-with-jeam-and-bayesflow">Likelihood-free estimation with JEAM and BayesFlow | <a href="https://colab.research.google.com/github/AmirHoseinHadian/JEAM/blob/main/docs/notebooks/08_Starting_point_bias_SBI.ipynb"><img alt="Open In Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></h1>
+<p><a href="https://github.com/AmirHoseinHadian/JEAM/blob/main/docs/notebooks/08_Starting_point_bias_SBI.ipynb">View the notebook on GitHub</a></p>
+<p>This tutorial demonstrates how to use BayesFlow besides JEAM to estimate the models for which analytical likelihood is not available. </p>
+<p>In this example, we estimate the <strong>Projected Spherical Diffusion Model (PSDM)</strong> in which the starting point is free, and it can be any interior point of the semicircular space. Therefore, we estimate the starting-point angle (<span class="arithmatex">\(\theta_{z}\)</span>) and magnitude (<span class="arithmatex">\(\|z\|\)</span>), in addition to other parameters, including the decision threshold (<span class="arithmatex">\(a\)</span>), non-decision time (<span class="arithmatex">\(t_0\)</span>), drift magnitude (<span class="arithmatex">\(\|\mu\|\)</span>), and drift angle (<span class="arithmatex">\(\theta_{\mu}\)</span>).</p>
+<p><img alt="&quot;Projected Spherical Diffusion Model with starting point bias.&quot;" src="../../imgs/PSDM_starting_bias.png" title="Projected Spherical Diffusion Model with starting point bias." /></p>
+<p>For this purpose, we first <strong>simulate trials using JEAM</strong>. Then, <strong>BayesFlow learns to estimate parameters from those simulations.</strong> Once the network is trained, it can be used to estimate a new participant's posterior without fitting the network again.</p>
+<p>We use <a href="https://github.com/AmirHoseinHadian/JEAM">JEAM</a>, <a href="https://bayesflow.org/v2.1.1/api/bayesflow.workflows.BasicWorkflow.html">BayesFlow 2.1.1</a> and the JAX backend for Keras. Restart the kernel if you already imported Keras with another backend.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">packages</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"bayesflow==2.1.1"</span><span class="p">,</span> <span class="s2">"jax[cpu]==0.12.2"</span><span class="p">,</span> <span class="s2">"numba"</span><span class="p">]</span>
+<span class="k">if</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"jeam"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">packages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"git+https://github.com/AmirHoseinHadian/JEAM.git@main"</span><span class="p">)</span>
+
+<span class="n">_</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_call</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"pip"</span><span class="p">,</span> <span class="s2">"install"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">,</span> <span class="o">*</span><span class="n">packages</span><span class="p">])</span>
+</code></pre></div>
+<h2 id="1-import-required-packages">1. Import required packages</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"KERAS_BACKEND"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"jax"</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">bayesflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bf</span> <span class="c1"># To learn the posterior estimates of the parameters</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">keras</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndtr</span><span class="p">,</span> <span class="n">ndtri</span> 
+<span class="kn">from</span><span class="w"> </span><span class="nn">numba</span><span class="w"> </span><span class="kn">import</span> <span class="n">njit</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">jeam.Models</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProjectedSphericalDiffusionModel</span> <span class="k">as</span> <span class="n">PSDM</span> <span class="c1"># To simulate data from the model</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BayesFlow </span><span class="si">{</span><span class="n">bf</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2"> | Keras backend = </span><span class="si">{</span><span class="n">keras</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">backend</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>INFO:jax._src.xla_bridge:Unable to initialize backend 'tpu': INTERNAL: Failed to open libtpu.so: dlopen(libtpu.so, 0x0001): tried: 'libtpu.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibtpu.so' (no such file), '/Users/khamir/mambaforge/envs/bayesflow/bin/../lib/libtpu.so' (no such file), '/usr/lib/libtpu.so' (no such file, not in dyld cache), 'libtpu.so' (no such file)
+INFO:jax._src.xla_bridge:Unable to initialize backend 'proxy': The 'proxy' backend requires the address of an IFRT Proxy server. Set it via the JAX_BACKEND_TARGET environment variable or the jax_backend_target config option, e.g. JAX_BACKEND_TARGET=grpc://localhost:29000.
+INFO:bayesflow:Using backend 'jax'
+
+
+BayesFlow 2.1.1 | Keras backend = jax
+</code></pre></div>
+<h2 id="2-define-the-model-and-priors">2. Define the model and priors</h2>
+<p>To simulate data, we first need to define the model and priors over the model parameters. We assume a fixed threshold PSDM with unit diffusion coefficient (<span class="arithmatex">\(\sigma=1\)</span>) and six independent uniform priors. To estimate the distance of the starting point from the origin, we estimate the normalized distance relative to the decision threshold. Thus, the relative starting magnitude (<span class="arithmatex">\(r_z\)</span>) is the ratio of the distance from the origin to the decision threshold (i.e., <span class="arithmatex">\(r_z = \frac{\|z\|}{a}\)</span>). In other words, the starting point is a fraction <span class="arithmatex">\(r_z\)</span> of the decision threshold <span class="arithmatex">\(a\)</span>, so its distance from the center is <span class="arithmatex">\(\|z\| = a \times r_z\)</span>. Setting <span class="arithmatex">\(r_z&lt;1\)</span> keeps the starting point inside the boundary. </p>
+<p>Both the drift angle <span class="arithmatex">\(\theta_\mu\)</span> and the starting angle <span class="arithmatex">\(\theta_z\)</span> are measured in radians. Indeed, they can point in different directions.</p>
+<p><strong>Note:</strong> The ranges below are illustrative. Choose priors that cover the intended task before training. A network trained on these simulations can only estimate parameters within these bounds.</p>
+<div class="highlight"><pre><span></span><code><span class="n">model</span> <span class="o">=</span> <span class="n">PSDM</span><span class="p">(</span><span class="n">threshold_dynamic</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<span class="n">n_trials</span> <span class="o">=</span> <span class="mi">300</span>
+
+<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"t0"</span><span class="p">,</span> <span class="s2">"norm_mu"</span><span class="p">,</span> <span class="s2">"theta_mu"</span><span class="p">,</span> <span class="s2">"r_z"</span><span class="p">,</span> <span class="s2">"theta_z"</span><span class="p">]</span>
+<span class="n">low</span>  <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span>         <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span> <span class="c1"># lower bounds of the parameters' priors</span>
+<span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">-</span> <span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.80</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">])</span> <span class="c1"># upper bounds of the parameters' priors</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"Parameter"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Threshold"</span><span class="p">,</span> <span class="s2">"Non-decision time (s)"</span><span class="p">,</span> <span class="s2">"Drift magnitude"</span><span class="p">,</span>
+                  <span class="s2">"Drift angle (rad)"</span><span class="p">,</span> <span class="s2">"Relative starting magnitude"</span><span class="p">,</span> <span class="s2">"Starting angle (rad)"</span><span class="p">],</span>
+    <span class="s2">"Lower"</span><span class="p">:</span> <span class="n">low</span><span class="p">,</span> <span class="s2">"Upper"</span><span class="p">:</span> <span class="n">high</span><span class="p">,</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">names</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">Lower</th>
+<th style="text-align: right;">Upper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">a</td>
+<td style="text-align: left;">Threshold</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;">t0</td>
+<td style="text-align: left;">Non-decision time (s)</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">norm_mu</td>
+<td style="text-align: left;">Drift magnitude</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;">theta_mu</td>
+<td style="text-align: left;">Drift angle (rad)</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">2.992</td>
+</tr>
+<tr>
+<td style="text-align: left;">r_z</td>
+<td style="text-align: left;">Relative starting magnitude</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.8</td>
+</tr>
+<tr>
+<td style="text-align: left;">theta_z</td>
+<td style="text-align: left;">Starting angle (rad)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3.142</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-writing-simulator-using-jeam">3. Writing simulator using JEAM</h2>
+<p>JEAM provides flexible simulators for evidence accumulation models of judgments. The function <code>simulate(params)</code> takes the model's parameters and then uses <code>model.simulate</code> to generate response time and response angle for the given number of trials. Also, the function <code>vector(length, angle)</code> converts the drift and starting point into Cartesian vectors. and response angle.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vector</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">angle</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">length</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">)])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">t0</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">theta_v</span><span class="p">,</span> <span class="n">r_z</span><span class="p">,</span> <span class="n">theta_z</span> <span class="o">=</span> <span class="n">params</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span>
+        <span class="n">drift_vec</span><span class="o">=</span><span class="n">vector</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">theta_v</span><span class="p">),</span> <span class="n">ndt</span><span class="o">=</span><span class="n">t0</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="n">a</span><span class="p">,</span>
+        <span class="n">starting_point</span><span class="o">=</span><span class="n">vector</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">r_z</span><span class="p">,</span> <span class="n">theta_z</span><span class="p">),</span> <span class="n">n_sample</span><span class="o">=</span><span class="n">n_trials</span><span class="p">,</span> 
+        <span class="n">dt</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="c1"># set dt to a bigger value (e.g., 0.01) to speed up the simulation</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">df</span><span class="p">[[</span><span class="s2">"rt"</span><span class="p">,</span> <span class="s2">"response"</span><span class="p">]]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+
+<span class="nd">@njit</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">seed_jeam</span><span class="p">(</span><span class="n">seed</span><span class="p">):</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+<span class="n">seed_jeam</span><span class="p">(</span><span class="mi">2027</span><span class="p">)</span> <span class="c1"># set the seed for model simulation</span>
+</code></pre></div>
+<h2 id="4-generate-training-test-and-validation-datasets">4. Generate training, test, and validation datasets</h2>
+<p>To generate training, test, and validation datasets, first draw sample parameters from the prior distributions and then use the generated trials with the sampled parameters for each dataset. Training teaches the network the relationship between parameters and data (using only the training dataset). The validation dataset is used to select the best training epoch. Also, the test dataset remains separate until the recovery check.</p>
+<p><strong>Note:</strong> Usually, simulation is the <em>longest</em> step. Each row of the parameter matrix corresponds to one complete dataset of paired trials.</p>
+<div class="highlight"><pre><span></span><code><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2027</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_data</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+    <span class="n">trials</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">simulate</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">params</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">params</span><span class="p">,</span> <span class="n">trials</span>
+
+<span class="n">train_params</span><span class="p">,</span> <span class="n">train_trials</span> <span class="o">=</span> <span class="n">make_data</span><span class="p">(</span><span class="mi">6400</span><span class="p">)</span>
+<span class="n">val_params</span><span class="p">,</span> <span class="n">val_trials</span> <span class="o">=</span> <span class="n">make_data</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span>
+<span class="n">test_params</span><span class="p">,</span> <span class="n">test_trials</span> <span class="o">=</span> <span class="n">make_data</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training parameters"</span><span class="p">,</span> <span class="n">train_params</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training trials"</span><span class="p">,</span> <span class="n">train_trials</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># datasets, trials, RT and angle</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Training parameters (6400, 6)
+Training trials (6400, 300, 2)
+</code></pre></div>
+<h2 id="5-summarize-the-trials">5. Summarize the trials</h2>
+<p>To keep training practical on a CPU, we use 20 summaries per participant. The fastest RT and five quantiles of each variable describe the two distributions. We also sort the <strong>paired trials</strong> by RT and compute the mean and standard deviation of response angles in each of four equally sized groups. We also compute the mean of the cosine of the response angle.</p>
+<p>These last nine features help distinguish starting bias from drift. For example, the quickest decisions may be closer to the starting direction than slower decisions. BayesFlow learns an approximate posterior conditional on these summaries. Some information in the full trial data may be lost.</p>
+<p><strong>Note:</strong> BayesFlow can also learn summary statistics using <a href="https://bayesflow.org/v2.1.1/api/bayesflow.networks.summary.html#module-bayesflow.networks.summary">summary networks</a>. However, it adds computational cost to the learning process and makes the training of the network slower.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">summarize</span><span class="p">(</span><span class="n">trials</span><span class="p">):</span>
+    <span class="n">rt</span><span class="p">,</span> <span class="n">response</span> <span class="o">=</span> <span class="n">trials</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">trials</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.50</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">]</span>
+    <span class="c1"># Sort responses by their paired RT and split into four equal groups.</span>
+    <span class="n">ordered</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">take_along_axis</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">rt</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">ordered</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rt</span><span class="p">),</span> <span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span>
+        <span class="n">rt</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">response</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="n">groups</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">groups</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+    <span class="p">])</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"float32"</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="make-datasets-for-the-training-procedure">Make datasets for the training procedure:</h3>
+<p>Attach the parameter values and trial summaries together to create the training and validation datasets.</p>
+<div class="highlight"><pre><span></span><code><span class="n">train</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'target'</span><span class="p">:</span> <span class="n">train_params</span><span class="p">,</span> <span class="s2">"stats"</span><span class="p">:</span> <span class="n">summarize</span><span class="p">(</span><span class="n">train_trials</span><span class="p">)}</span>
+<span class="n">validation</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'target'</span><span class="p">:</span> <span class="n">val_params</span><span class="p">,</span> <span class="s2">"stats"</span><span class="p">:</span> <span class="n">summarize</span><span class="p">(</span><span class="n">val_trials</span><span class="p">)}</span> 
+</code></pre></div>
+<h2 id="6-train-bayesflow">6. Train BayesFlow</h2>
+<p><code>BasicWorkflow</code> uses a conditional normalizing flow network to learn the distribution of the six parameters (<code>target</code>) given the trial summaries (<code>stats</code>). We use <code>fit_offline</code> because JEAM already generated all the data. The training loss measures the flow's fit to simulated parameter values. It requires no decision-model likelihood. In this example, we used a <code>CouplingFlow</code> network to learn the posterior distribution of the parameters. This network consists of 6 invertible coupling blocks (<code>depth=6</code>), each containing two fully connected layers with 64 neurons in each layer. Also, to prevent overfitting, we set <code>dropout</code> to 5%. </p>
+<p>Training stops after six epochs without improvement in validation loss, or after 40 epochs. Keras restores the weights with the lowest validation loss.</p>
+<div class="highlight"><pre><span></span><code><span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">set_random_seed</span><span class="p">(</span><span class="mi">2027</span><span class="p">)</span>
+
+<span class="n">workflow</span> <span class="o">=</span> <span class="n">bf</span><span class="o">.</span><span class="n">BasicWorkflow</span><span class="p">(</span>
+    <span class="n">inference_network</span><span class="o">=</span><span class="n">bf</span><span class="o">.</span><span class="n">networks</span><span class="o">.</span><span class="n">CouplingFlow</span><span class="p">(</span>
+        <span class="n">depth</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">subnet_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"widths"</span><span class="p">:</span> <span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="s2">"dropout"</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">}</span>
+    <span class="p">),</span>
+    <span class="n">inference_variables</span><span class="o">=</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+    <span class="n">inference_conditions</span><span class="o">=</span><span class="p">[</span><span class="s2">"stats"</span><span class="p">],</span>
+    <span class="n">standardize</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">history</span> <span class="o">=</span> <span class="n">workflow</span><span class="o">.</span><span class="n">fit_offline</span><span class="p">(</span>
+    <span class="n">train</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="n">validation</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">callbacks</span><span class="o">=</span><span class="p">[</span><span class="n">keras</span><span class="o">.</span><span class="n">callbacks</span><span class="o">.</span><span class="n">EarlyStopping</span><span class="p">(</span><span class="n">monitor</span><span class="o">=</span><span class="s2">"val_loss"</span><span class="p">,</span> <span class="n">patience</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
+                                             <span class="n">restore_best_weights</span><span class="o">=</span><span class="kc">True</span><span class="p">)],</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Best validation epoch"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"val_loss"</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>INFO:bayesflow:Fitting on dataset instance of OfflineDataset.
+INFO:bayesflow:Building on a test batch.
+INFO:bayesflow:Training completed in 19.47 seconds.
+
+
+Best validation epoch 111
+</code></pre></div>
+<h3 id="training-and-validation-loss">Training and validation loss:</h3>
+<p>Checking the training and validation loss helps to determine whether the network overfits the training data.</p>
+<div class="highlight"><pre><span></span><code><span class="n">epochs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">epochs</span><span class="p">,</span> <span class="n">history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#00766C"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Training"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">epochs</span><span class="p">,</span> <span class="n">history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"val_loss"</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#C45B25"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Validation"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Epoch"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Loss"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"right"</span><span class="p">,</span> <span class="s2">"top"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+<p><img alt="png" src="../../imgs/_outputs/psdm_bias_loss.png" /></p>
+<h2 id="7-estimate-an-example-participant">7. Estimate an example participant</h2>
+<p>To employ the trained network for inferring the parameters of a participant in the experiment, it is now just enough to pass the observed data to the network and sample from the posteriors of the parameters. The <code>estimate</code> function does this job and returns the posterior samples of the parameters.</p>
+<p>Supply RTs in seconds and response angles in radians on the semicircle. For a linear response scale with known limits, map the limits to 0 and <span class="arithmatex">\(\pi\)</span> before using this code. If the trial count, priors, or model change, regenerate the training data and retrain.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">estimate</span><span class="p">(</span><span class="n">trials</span><span class="p">,</span> <span class="n">n_draws</span><span class="o">=</span><span class="mi">500</span><span class="p">):</span>
+    <span class="n">trials</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">trials</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">trials</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="n">trials</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">!=</span> <span class="p">(</span><span class="n">n_trials</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected (participants, </span><span class="si">{</span><span class="n">n_trials</span><span class="si">}</span><span class="s2">, 2) with RT and angle."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">trials</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">trials</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">low</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Check for missing values and RTs below the prior support."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">((</span><span class="n">trials</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">trials</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Response angles must lie between 0 and pi radians."</span><span class="p">)</span>
+    <span class="n">draws</span> <span class="o">=</span> <span class="n">workflow</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">conditions</span><span class="o">=</span><span class="p">{</span><span class="s2">"stats"</span><span class="p">:</span> <span class="n">summarize</span><span class="p">(</span><span class="n">trials</span><span class="p">)},</span>
+                            <span class="n">num_samples</span><span class="o">=</span><span class="n">n_draws</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2028</span><span class="p">)[</span><span class="s2">"target"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">draws</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">truth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.6</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="mf">0.45</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="n">observed</span> <span class="o">=</span> <span class="n">simulate</span><span class="p">(</span><span class="n">truth</span><span class="p">)</span> <span class="c1"># Generate synthetic data from a sample parameter set</span>
+
+<span class="n">sample</span> <span class="o">=</span> <span class="n">estimate</span><span class="p">(</span><span class="n">observed</span><span class="p">[</span><span class="kc">None</span><span class="p">],</span> <span class="n">n_draws</span><span class="o">=</span><span class="mi">2000</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="c1"># estimate the posteriors </span>
+<span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="c1"># summerize the posteriors</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"True"</span><span class="p">:</span> <span class="n">truth</span><span class="p">,</span> <span class="s2">"Posterior mean"</span><span class="p">:</span> <span class="n">sample</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+              <span class="s2">"5%"</span><span class="p">:</span> <span class="n">lower</span><span class="p">,</span> <span class="s2">"95%"</span><span class="p">:</span> <span class="n">upper</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">names</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>INFO:bayesflow:Sampling completed in 1.83 seconds.
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">True</th>
+<th style="text-align: right;">Posterior mean</th>
+<th style="text-align: right;">5%</th>
+<th style="text-align: right;">95%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">a</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">1.636</td>
+<td style="text-align: right;">1.489</td>
+<td style="text-align: right;">1.795</td>
+</tr>
+<tr>
+<td style="text-align: left;">t0</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.275</td>
+<td style="text-align: right;">0.232</td>
+<td style="text-align: right;">0.312</td>
+</tr>
+<tr>
+<td style="text-align: left;">norm_mu</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">2.931</td>
+<td style="text-align: right;">2.379</td>
+<td style="text-align: right;">3.484</td>
+</tr>
+<tr>
+<td style="text-align: left;">theta_mu</td>
+<td style="text-align: right;">1.047</td>
+<td style="text-align: right;">1.026</td>
+<td style="text-align: right;">0.891</td>
+<td style="text-align: right;">1.151</td>
+</tr>
+<tr>
+<td style="text-align: left;">r_z</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: right;">0.402</td>
+<td style="text-align: right;">0.309</td>
+<td style="text-align: right;">0.49</td>
+</tr>
+<tr>
+<td style="text-align: left;">theta_z</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2.217</td>
+<td style="text-align: right;">1.953</td>
+<td style="text-align: right;">2.556</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-check-recovery-on-test-dataset">8. Check recovery on test dataset</h2>
+<p>We use the same trained network on 512 new parameter sets to check parameter recovery. Each dot in the next figure represents a sampled parameter set. Perfect recovery would place every point on the diagonal.</p>
+<p>Mean absolute error (MAE) is in the parameter's own units. Coverage is the fraction of known values inside the corresponding 90% interval. A well-calibrated estimator should have coverage near 90% across datasets drawn from the prior. High correlation alone cannot establish calibration.</p>
+<div class="highlight"><pre><span></span><code><span class="n">samples</span> <span class="o">=</span> <span class="n">estimate</span><span class="p">(</span><span class="n">test_trials</span><span class="p">,</span> <span class="n">n_draws</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+<span class="n">predicted</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">lower</span><span class="p">,</span> <span class="n">upper</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">covered</span> <span class="o">=</span> <span class="p">(</span><span class="n">lower</span> <span class="o">&lt;=</span> <span class="n">test_params</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">test_params</span> <span class="o">&lt;=</span> <span class="n">upper</span><span class="p">)</span>
+
+<span class="n">recovery</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"Correlation"</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">test_params</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">predicted</span><span class="o">.</span><span class="n">T</span><span class="p">)],</span>
+    <span class="s2">"MAE"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">predicted</span> <span class="o">-</span> <span class="n">test_params</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+    <span class="s2">"90</span><span class="si">% c</span><span class="s2">overage"</span><span class="p">:</span> <span class="n">covered</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+<span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="n">names</span><span class="p">)</span>
+<span class="n">recovery</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>INFO:bayesflow:Sampling completed in 2.59 seconds.
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Correlation</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">90% coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">a</td>
+<td style="text-align: right;">0.989</td>
+<td style="text-align: right;">0.135</td>
+<td style="text-align: right;">0.941</td>
+</tr>
+<tr>
+<td style="text-align: left;">t0</td>
+<td style="text-align: right;">0.974</td>
+<td style="text-align: right;">0.039</td>
+<td style="text-align: right;">0.951</td>
+</tr>
+<tr>
+<td style="text-align: left;">norm_mu</td>
+<td style="text-align: right;">0.966</td>
+<td style="text-align: right;">0.243</td>
+<td style="text-align: right;">0.918</td>
+</tr>
+<tr>
+<td style="text-align: left;">theta_mu</td>
+<td style="text-align: right;">0.987</td>
+<td style="text-align: right;">0.082</td>
+<td style="text-align: right;">0.926</td>
+</tr>
+<tr>
+<td style="text-align: left;">r_z</td>
+<td style="text-align: right;">0.953</td>
+<td style="text-align: right;">0.049</td>
+<td style="text-align: right;">0.928</td>
+</tr>
+<tr>
+<td style="text-align: left;">theta_z</td>
+<td style="text-align: right;">0.945</td>
+<td style="text-align: right;">0.173</td>
+<td style="text-align: right;">0.941</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Threshold"</span><span class="p">,</span> <span class="s2">"Non-decision time (s)"</span><span class="p">,</span> <span class="s2">"Drift magnitude"</span><span class="p">,</span>
+          <span class="s2">"Drift angle (rad)"</span><span class="p">,</span> <span class="s2">"Relative starting magnitude"</span><span class="p">,</span> <span class="s2">"Starting angle (rad)"</span><span class="p">]</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">5.9</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ax</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">flat</span><span class="p">):</span>
+    <span class="n">limits</span> <span class="o">=</span> <span class="p">[</span><span class="n">low</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">high</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">limits</span><span class="p">,</span> <span class="n">limits</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#364963"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">test_params</span><span class="p">[:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">predicted</span><span class="p">[:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.52</span><span class="p">,</span>
+               <span class="n">color</span><span class="o">=</span><span class="s2">"#00766C"</span><span class="p">,</span> <span class="n">edgecolors</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">labels</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"right"</span><span class="p">,</span> <span class="s2">"top"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">supxlabel</span><span class="p">(</span><span class="s2">"Generating value"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">supylabel</span><span class="p">(</span><span class="s2">"Posterior mean"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+<p><img alt="png" src="../../imgs/_outputs/psdm_bias_recovery.png" /></p>
+<h3 id="when-is-the-starting-angle-hard-to-estimate">When is the starting angle hard to estimate?</h3>
+<p>Overall, when the starting point is very close to the origin (i.e., <span class="arithmatex">\(\|z\|\approx 0\)</span> or <span class="arithmatex">\(r_z \approx 0\)</span>), changing the starting angle barely moves the starting point. Therefore, it is harder to estimate the starting angle when the starting magnitude is small. 
+We can check whether the average angular error is larger when the relative starting magnitude is small. </p>
+<div class="highlight"><pre><span></span><code><span class="n">angle_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">predicted</span><span class="p">[:,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">-</span> <span class="n">test_params</span><span class="p">[:,</span> <span class="mi">5</span><span class="p">]))</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">mask</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Near center"</span><span class="p">,</span> <span class="n">test_params</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.30</span><span class="p">),</span>
+                    <span class="p">(</span><span class="s2">"Near boundary"</span><span class="p">,</span> <span class="n">test_params</span><span class="p">[:,</span> <span class="mi">4</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.55</span><span class="p">)]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> (n = </span><span class="si">{</span><span class="n">mask</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2">), mean absolute error = </span><span class="si">{</span><span class="n">angle_error</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">°"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Near center (n = 182), mean absolute error = 19.1°
+Near boundary (n = 169), mean absolute error = 2.8°
+</code></pre></div>
+<hr />
+<h2 id="references">References</h2>
+<p>Radev, S. T., Mertens, U. K., Voss, A., Ardizzone, L., &amp; Köthe, U. (2020). BayesFlow: Learning complex stochastic models with invertible neural networks. IEEE transactions on neural networks and learning systems, 33(4), 1452-1466. <a href="https://doi.org/10.1109/TNNLS.2020.3042395">https://doi.org/10.1109/TNNLS.2020.3042395</a></p>
+<p>Radev, S. T., Schmitt, M., Schumacher, L., Elsemüller, L., Pratz, V., Schälte, Y., ... &amp; Bürkner, P. C. (2023). BayesFlow: Amortized Bayesian Workflows With Neural Networks. Journal of Open Source Software, 8(89), 5702, <a href="https://doi.org/10.21105/joss.05702">https://doi.org/10.21105/joss.05702</a></p>
+<p>Kühmichel, L., Huang, J. M., Pratz, V., Arruda, J., Olischläger, H., Habermann, D., ... &amp; Radev, S. T. (2026). BayesFlow 2: Multi-Backend Amortized Bayesian Inference in Python. arXiv preprint arXiv:2602.07098. <a href="https://doi.org/10.48550/arXiv.2602.07098">https://doi.org/10.48550/arXiv.2602.07098</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "content.code.copy", "search.highlight", "navigation.tracking", "navigation.tabs.sticky", "navigation.path", "navigation.top", "header.autohide", "announce.dismiss", "navigation.expand"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+      
+        <script src="../../javascripts/katex.js"></script>
+      
+    
+  </body>
+</html>

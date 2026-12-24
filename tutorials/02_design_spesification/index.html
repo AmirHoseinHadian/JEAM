@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../imgs/_logo/JEAM_icon_master.svg">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,7 +31,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -56,7 +56,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -760,6 +760,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08_Starting_point_bias_SBI/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Likelihood Free Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1017,18 +1045,18 @@ induced by task instructions and stimulus difficulty, while maintaining a parsim
 shared decision dynamics.</p>
 <hr />
 <h2 id="1-import-required-packages">1. Import required packages</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
-<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
-<span class="kn">from</span> <span class="nn">tqdm</span> <span class="kn">import</span> <span class="n">tqdm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
 
-<span class="kn">import</span> <span class="nn">seaborn</span> <span class="k">as</span> <span class="nn">sns</span>
-<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
-<span class="kn">from</span> <span class="nn">scipy.optimize</span> <span class="kn">import</span> <span class="n">differential_evolution</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">differential_evolution</span>
 
-<span class="kn">from</span> <span class="nn">jeam.utility.datasets</span> <span class="kn">import</span> <span class="n">load_kvam2019</span>
-<span class="kn">from</span> <span class="nn">jeam.Models.Circular</span> <span class="kn">import</span> <span class="n">CircularDiffusionModel</span> <span class="k">as</span> <span class="n">CDM</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">jeam.utility.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_kvam2019</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">jeam.Models.Circular</span><span class="w"> </span><span class="kn">import</span> <span class="n">CircularDiffusionModel</span> <span class="k">as</span> <span class="n">CDM</span>
 </code></pre></div>
 <hr />
 <h2 id="2-load-the-dataset">2. Load the dataset</h2>
@@ -1109,7 +1137,7 @@ design and routes trials to condition-specific thresholds depending on the instr
 <li><strong>One drift direction:</strong> parameterized by a drift angle <code>drift_angle</code></li>
 <li><strong>Three drift magnitudes:</strong> one per jitter level (15, 30, 45)</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">negative_log_likelihood</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">isSpeed</span><span class="p">,</span> <span class="n">jitter</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">negative_log_likelihood</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">isSpeed</span><span class="p">,</span> <span class="n">jitter</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
     <span class="n">threshold_speed</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">threshold_accuracy</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
     <span class="n">ndt</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
@@ -1148,13 +1176,13 @@ design and routes trials to condition-specific thresholds depending on the instr
 </code></pre></div>
 <hr />
 <h2 id="4-set-parameter-bounds-and-fit-the-model-per-participant">4. Set parameter bounds and fit the model per participant</h2>
-<div class="highlight"><pre><span></span><code><span class="n">param_names</span> <span class="o">=</span> <span class="p">[</span><span class="s1">&#39;threshold_speed&#39;</span><span class="p">,</span> 
-               <span class="s1">&#39;threshold_accuracy&#39;</span><span class="p">,</span>
-               <span class="s1">&#39;ndt&#39;</span><span class="p">,</span> 
-               <span class="s1">&#39;drift_angle&#39;</span><span class="p">,</span>
-               <span class="s1">&#39;drift_magnitude15&#39;</span><span class="p">,</span>
-               <span class="s1">&#39;drift_magnitude30&#39;</span><span class="p">,</span>
-               <span class="s1">&#39;drift_magnitude45&#39;</span><span class="p">]</span>
+<div class="highlight"><pre><span></span><code><span class="n">param_names</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'threshold_speed'</span><span class="p">,</span> 
+               <span class="s1">'threshold_accuracy'</span><span class="p">,</span>
+               <span class="s1">'ndt'</span><span class="p">,</span> 
+               <span class="s1">'drift_angle'</span><span class="p">,</span>
+               <span class="s1">'drift_magnitude15'</span><span class="p">,</span>
+               <span class="s1">'drift_magnitude30'</span><span class="p">,</span>
+               <span class="s1">'drift_magnitude45'</span><span class="p">]</span>
 
 
 <span class="c1"># Parameter bounds</span>
@@ -1168,22 +1196,22 @@ design and routes trials to condition-specific thresholds depending on the instr
     <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">),</span>   <span class="c1"># drift magnidute (length) for jitter=45</span>
 <span class="p">]</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">model</span> <span class="o">=</span> <span class="n">CDM</span><span class="p">(</span><span class="n">threshold_dynamic</span><span class="o">=</span><span class="s2">&quot;fixed&quot;</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">model</span> <span class="o">=</span> <span class="n">CDM</span><span class="p">(</span><span class="n">threshold_dynamic</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
 
 <span class="n">estimation_rows</span> <span class="o">=</span> <span class="p">[]</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="c1"># Estimate model parameters separately for each participant</span>
 <span class="k">for</span> <span class="n">sbj</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">Participant</span><span class="o">.</span><span class="n">unique</span><span class="p">()):</span>
-    <span class="n">sbj_data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="p">[</span><span class="s1">&#39;Participant&#39;</span><span class="p">]</span><span class="o">==</span><span class="n">sbj</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">sbj_data</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">data</span><span class="p">[</span><span class="s1">'Participant'</span><span class="p">]</span><span class="o">==</span><span class="n">sbj</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
     <span class="c1"># Optimize the negative log-likelihood function</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">differential_evolution</span><span class="p">(</span>
                 <span class="n">negative_log_likelihood</span><span class="p">,</span>
                 <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
-                <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">sbj_data</span><span class="p">[</span><span class="s2">&quot;rt&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> 
-                      <span class="n">sbj_data</span><span class="p">[</span><span class="s2">&quot;deviation&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
-                      <span class="n">sbj_data</span><span class="p">[</span><span class="s2">&quot;isSpeed&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
-                      <span class="n">sbj_data</span><span class="p">[</span><span class="s2">&quot;jitter&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">model</span><span class="p">),</span>
+                <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">sbj_data</span><span class="p">[</span><span class="s2">"rt"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> 
+                      <span class="n">sbj_data</span><span class="p">[</span><span class="s2">"deviation"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+                      <span class="n">sbj_data</span><span class="p">[</span><span class="s2">"isSpeed"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+                      <span class="n">sbj_data</span><span class="p">[</span><span class="s2">"jitter"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">model</span><span class="p">),</span>
     <span class="p">)</span>
 
     <span class="n">k</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">x</span><span class="p">)</span> <span class="c1"># number of free parameters</span>
@@ -1192,10 +1220,10 @@ design and routes trials to condition-specific thresholds depending on the instr
 
     <span class="c1"># store the goodness of fit criterion and estimated parameters for each subject</span>
     <span class="n">row</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;Participant&quot;</span><span class="p">:</span> <span class="n">sbj</span><span class="p">,</span> 
-        <span class="s2">&quot;nlpdf&quot;</span><span class="p">:</span> <span class="n">nlpdf</span><span class="p">,</span> 
-        <span class="s2">&quot;AIC&quot;</span><span class="p">:</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">nlpdf</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span> 
-        <span class="s2">&quot;BIC&quot;</span><span class="p">:</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">nlpdf</span> <span class="o">+</span> <span class="n">k</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+        <span class="s2">"Participant"</span><span class="p">:</span> <span class="n">sbj</span><span class="p">,</span> 
+        <span class="s2">"nlpdf"</span><span class="p">:</span> <span class="n">nlpdf</span><span class="p">,</span> 
+        <span class="s2">"AIC"</span><span class="p">:</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">nlpdf</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">,</span> 
+        <span class="s2">"BIC"</span><span class="p">:</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">nlpdf</span> <span class="o">+</span> <span class="n">k</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
     <span class="p">}</span>
     <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">param_names</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">x</span><span class="p">)))</span>
 
@@ -1391,37 +1419,37 @@ and stimulus difficulty.</p>
 <span class="n">predictions</span> <span class="o">=</span> <span class="p">[]</span>
 
 <span class="k">for</span> <span class="n">sbj</span> <span class="ow">in</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">Participant</span><span class="o">.</span><span class="n">unique</span><span class="p">()):</span>
-    <span class="c1"># model&#39;s parameters for each subject</span>
-    <span class="n">prms</span> <span class="o">=</span> <span class="n">estimation_data</span><span class="p">[</span><span class="n">estimation_data</span><span class="p">[</span><span class="s2">&quot;Participant&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">sbj</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="c1"># model's parameters for each subject</span>
+    <span class="n">prms</span> <span class="o">=</span> <span class="n">estimation_data</span><span class="p">[</span><span class="n">estimation_data</span><span class="p">[</span><span class="s2">"Participant"</span><span class="p">]</span> <span class="o">==</span> <span class="n">sbj</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
-    <span class="n">drift_dir</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">prms</span><span class="p">[</span><span class="s2">&quot;drift_angle&quot;</span><span class="p">]),</span> 
-                          <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">prms</span><span class="p">[</span><span class="s2">&quot;drift_angle&quot;</span><span class="p">])])</span>
+    <span class="n">drift_dir</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">prms</span><span class="p">[</span><span class="s2">"drift_angle"</span><span class="p">]),</span> 
+                          <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">prms</span><span class="p">[</span><span class="s2">"drift_angle"</span><span class="p">])])</span>
 
     <span class="k">for</span> <span class="n">jitter</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">45</span><span class="p">]:</span>
-        <span class="n">drift_mag</span> <span class="o">=</span> <span class="n">prms</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;drift_magnitude</span><span class="si">{</span><span class="n">jitter</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">]</span>
+        <span class="n">drift_mag</span> <span class="o">=</span> <span class="n">prms</span><span class="p">[</span><span class="sa">f</span><span class="s2">"drift_magnitude</span><span class="si">{</span><span class="n">jitter</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
         <span class="n">drift_vec</span> <span class="o">=</span> <span class="n">drift_mag</span> <span class="o">*</span> <span class="n">drift_dir</span>
 
         <span class="c1"># Speed condition</span>
         <span class="n">speed_df</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span>
             <span class="n">drift_vec</span><span class="p">,</span>
-            <span class="n">prms</span><span class="p">[</span><span class="s2">&quot;ndt&quot;</span><span class="p">],</span>
-            <span class="n">threshold</span><span class="o">=</span><span class="n">prms</span><span class="p">[</span><span class="s2">&quot;threshold_speed&quot;</span><span class="p">],</span>
+            <span class="n">prms</span><span class="p">[</span><span class="s2">"ndt"</span><span class="p">],</span>
+            <span class="n">threshold</span><span class="o">=</span><span class="n">prms</span><span class="p">[</span><span class="s2">"threshold_speed"</span><span class="p">],</span>
             <span class="n">n_sample</span><span class="o">=</span><span class="n">n_sample_condition</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">speed_df</span><span class="p">[</span><span class="s2">&quot;isSpeed&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-        <span class="n">speed_df</span><span class="p">[</span><span class="s2">&quot;jitter&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">jitter</span>
-        <span class="n">speed_df</span><span class="p">[</span><span class="s2">&quot;Participant&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">sbj</span>
+        <span class="n">speed_df</span><span class="p">[</span><span class="s2">"isSpeed"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="n">speed_df</span><span class="p">[</span><span class="s2">"jitter"</span><span class="p">]</span> <span class="o">=</span> <span class="n">jitter</span>
+        <span class="n">speed_df</span><span class="p">[</span><span class="s2">"Participant"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sbj</span>
 
         <span class="c1"># Accuracy condition</span>
         <span class="n">acc_df</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span>
             <span class="n">drift_vec</span><span class="p">,</span>
-            <span class="n">prms</span><span class="p">[</span><span class="s2">&quot;ndt&quot;</span><span class="p">],</span>
-            <span class="n">threshold</span><span class="o">=</span><span class="n">prms</span><span class="p">[</span><span class="s2">&quot;threshold_accuracy&quot;</span><span class="p">],</span>
+            <span class="n">prms</span><span class="p">[</span><span class="s2">"ndt"</span><span class="p">],</span>
+            <span class="n">threshold</span><span class="o">=</span><span class="n">prms</span><span class="p">[</span><span class="s2">"threshold_accuracy"</span><span class="p">],</span>
             <span class="n">n_sample</span><span class="o">=</span><span class="n">n_sample_condition</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">acc_df</span><span class="p">[</span><span class="s2">&quot;isSpeed&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">acc_df</span><span class="p">[</span><span class="s2">&quot;jitter&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">jitter</span>
-        <span class="n">acc_df</span><span class="p">[</span><span class="s2">&quot;Participant&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">sbj</span>
+        <span class="n">acc_df</span><span class="p">[</span><span class="s2">"isSpeed"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">acc_df</span><span class="p">[</span><span class="s2">"jitter"</span><span class="p">]</span> <span class="o">=</span> <span class="n">jitter</span>
+        <span class="n">acc_df</span><span class="p">[</span><span class="s2">"Participant"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sbj</span>
 
         <span class="n">predictions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">speed_df</span><span class="p">,</span> <span class="n">acc_df</span><span class="p">],</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 
@@ -1481,61 +1509,61 @@ and stimulus difficulty.</p>
 <h2 id="6-compare-summary-measures">6. Compare summary measures</h2>
 <p>A common approach is to compare mean RT and mean absolute deviation across conditions:</p>
 <div class="highlight"><pre><span></span><code><span class="n">data_plot</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">data_plot</span><span class="p">[</span><span class="s2">&quot;abs_dev&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">data_plot</span><span class="p">[</span><span class="s2">&quot;deviation&quot;</span><span class="p">])</span>
+<span class="n">data_plot</span><span class="p">[</span><span class="s2">"abs_dev"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">data_plot</span><span class="p">[</span><span class="s2">"deviation"</span><span class="p">])</span>
 
 <span class="n">pred_plot</span> <span class="o">=</span> <span class="n">model_prediction</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">pred_plot</span><span class="p">[</span><span class="s2">&quot;abs_dev&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">pred_plot</span><span class="p">[</span><span class="s2">&quot;response&quot;</span><span class="p">])</span>
+<span class="n">pred_plot</span><span class="p">[</span><span class="s2">"abs_dev"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">pred_plot</span><span class="p">[</span><span class="s2">"response"</span><span class="p">])</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="c1"># Helper: compute mean + SEM</span>
-<span class="k">def</span> <span class="nf">summarize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">value_col</span><span class="p">,</span> <span class="n">source_name</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">summarize</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">value_col</span><span class="p">,</span> <span class="n">source_name</span><span class="p">):</span>
     <span class="n">g</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;jitter&quot;</span><span class="p">,</span> <span class="s2">&quot;isSpeed&quot;</span><span class="p">])[</span><span class="n">value_col</span><span class="p">]</span>
-        <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="n">sem</span><span class="o">=</span><span class="s2">&quot;sem&quot;</span><span class="p">)</span>
+        <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"jitter"</span><span class="p">,</span> <span class="s2">"isSpeed"</span><span class="p">])[</span><span class="n">value_col</span><span class="p">]</span>
+        <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">mean</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">,</span> <span class="n">sem</span><span class="o">=</span><span class="s2">"sem"</span><span class="p">)</span>
         <span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="p">)</span>
-    <span class="n">g</span><span class="p">[</span><span class="s2">&quot;source&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">source_name</span>
-    <span class="n">g</span><span class="p">[</span><span class="s2">&quot;metric&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">value_col</span>
+    <span class="n">g</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">=</span> <span class="n">source_name</span>
+    <span class="n">g</span><span class="p">[</span><span class="s2">"metric"</span><span class="p">]</span> <span class="o">=</span> <span class="n">value_col</span>
     <span class="k">return</span> <span class="n">g</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="k">def</span> <span class="nf">plot_metric</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">ylabel</span><span class="p">):</span>
-    <span class="n">sub</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="n">summary</span><span class="p">[</span><span class="s2">&quot;metric&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">metric</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_metric</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">ylabel</span><span class="p">):</span>
+    <span class="n">sub</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="n">summary</span><span class="p">[</span><span class="s2">"metric"</span><span class="p">]</span> <span class="o">==</span> <span class="n">metric</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
     <span class="c1"># plot each (source × condition) as a separate line with error bars</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">condition</span><span class="p">),</span> <span class="n">sdf</span> <span class="ow">in</span> <span class="n">sub</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;source&quot;</span><span class="p">,</span> <span class="s2">&quot;condition&quot;</span><span class="p">]):</span>
-        <span class="n">sdf</span> <span class="o">=</span> <span class="n">sdf</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">&quot;jitter&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">condition</span><span class="p">),</span> <span class="n">sdf</span> <span class="ow">in</span> <span class="n">sub</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"source"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">]):</span>
+        <span class="n">sdf</span> <span class="o">=</span> <span class="n">sdf</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"jitter"</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">errorbar</span><span class="p">(</span>
-            <span class="n">sdf</span><span class="p">[</span><span class="s2">&quot;jitter&quot;</span><span class="p">],</span>
-            <span class="n">sdf</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">],</span>
-            <span class="n">yerr</span><span class="o">=</span><span class="n">sdf</span><span class="p">[</span><span class="s2">&quot;sem&quot;</span><span class="p">],</span>
-            <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;o&quot;</span><span class="p">,</span>
+            <span class="n">sdf</span><span class="p">[</span><span class="s2">"jitter"</span><span class="p">],</span>
+            <span class="n">sdf</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">],</span>
+            <span class="n">yerr</span><span class="o">=</span><span class="n">sdf</span><span class="p">[</span><span class="s2">"sem"</span><span class="p">],</span>
+            <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span>
             <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-            <span class="n">linestyle</span><span class="o">=</span><span class="s2">&quot;-&quot;</span> <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="s2">&quot;Data&quot;</span> <span class="k">else</span> <span class="s2">&quot;--&quot;</span><span class="p">,</span>
-            <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">condition</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
+            <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span> <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="s2">"Data"</span> <span class="k">else</span> <span class="s2">"--"</span><span class="p">,</span>
+            <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">condition</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span>
             <span class="n">capsize</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Difficulty (jitter, degrees)&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Difficulty (jitter, degrees)"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">ylabel</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
     <span class="p">[</span>
-        <span class="n">summarize</span><span class="p">(</span><span class="n">data_plot</span><span class="p">,</span> <span class="s2">&quot;rt&quot;</span><span class="p">,</span> <span class="s2">&quot;Data&quot;</span><span class="p">),</span>
-        <span class="n">summarize</span><span class="p">(</span><span class="n">data_plot</span><span class="p">,</span> <span class="s2">&quot;abs_dev&quot;</span><span class="p">,</span> <span class="s2">&quot;Data&quot;</span><span class="p">),</span>
-        <span class="n">summarize</span><span class="p">(</span><span class="n">pred_plot</span><span class="p">,</span> <span class="s2">&quot;rt&quot;</span><span class="p">,</span> <span class="s2">&quot;Prediction&quot;</span><span class="p">),</span>
-        <span class="n">summarize</span><span class="p">(</span><span class="n">pred_plot</span><span class="p">,</span> <span class="s2">&quot;abs_dev&quot;</span><span class="p">,</span> <span class="s2">&quot;Prediction&quot;</span><span class="p">),</span>
+        <span class="n">summarize</span><span class="p">(</span><span class="n">data_plot</span><span class="p">,</span> <span class="s2">"rt"</span><span class="p">,</span> <span class="s2">"Data"</span><span class="p">),</span>
+        <span class="n">summarize</span><span class="p">(</span><span class="n">data_plot</span><span class="p">,</span> <span class="s2">"abs_dev"</span><span class="p">,</span> <span class="s2">"Data"</span><span class="p">),</span>
+        <span class="n">summarize</span><span class="p">(</span><span class="n">pred_plot</span><span class="p">,</span> <span class="s2">"rt"</span><span class="p">,</span> <span class="s2">"Prediction"</span><span class="p">),</span>
+        <span class="n">summarize</span><span class="p">(</span><span class="n">pred_plot</span><span class="p">,</span> <span class="s2">"abs_dev"</span><span class="p">,</span> <span class="s2">"Prediction"</span><span class="p">),</span>
     <span class="p">],</span>
     <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">summary</span><span class="p">[</span><span class="s2">&quot;condition&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s2">&quot;isSpeed&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="mi">0</span><span class="p">:</span> <span class="s2">&quot;Accuracy&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">&quot;Speed&quot;</span><span class="p">})</span>
-<span class="n">summary</span><span class="p">[</span><span class="s2">&quot;jitter&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s2">&quot;jitter&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">summary</span><span class="p">[</span><span class="s2">"condition"</span><span class="p">]</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s2">"isSpeed"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"Accuracy"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"Speed"</span><span class="p">})</span>
+<span class="n">summary</span><span class="p">[</span><span class="s2">"jitter"</span><span class="p">]</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s2">"jitter"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
 </code></pre></div>
 <p>We focus on two key summary measures: <strong>mean response time</strong>, which indexes response <em>speed</em>, and <strong>mean absolute response deviation</strong>, which quantifies response <em>precision</em>. Together, these measures capture the speed–accuracy trade-off and characterize how task difficulty influences both response speed and response precision in continuous-report tasks.</p>
 <div class="highlight"><pre><span></span><code><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-<span class="n">plot_metric</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">&quot;rt&quot;</span><span class="p">,</span> <span class="s2">&quot;Mean RT (s)&quot;</span><span class="p">)</span>
-<span class="n">plot_metric</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">&quot;abs_dev&quot;</span><span class="p">,</span> <span class="s2">&quot;Mean |deviation| (radians)&quot;</span><span class="p">)</span>
+<span class="n">plot_metric</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"rt"</span><span class="p">,</span> <span class="s2">"Mean RT (s)"</span><span class="p">)</span>
+<span class="n">plot_metric</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"abs_dev"</span><span class="p">,</span> <span class="s2">"Mean |deviation| (radians)"</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
@@ -1606,10 +1634,10 @@ and stimulus difficulty.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "content.code.copy", "search.highlight", "navigation.tracking", "navigation.tabs.sticky", "navigation.path", "navigation.top", "header.autohide", "announce.dismiss", "navigation.expand"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "content.code.copy", "search.highlight", "navigation.tracking", "navigation.tabs.sticky", "navigation.path", "navigation.top", "header.autohide", "announce.dismiss", "navigation.expand"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
       
