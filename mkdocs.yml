@@ -35,6 +35,7 @@ nav:
       - Mixture Models: tutorials/03_mixture_models.md
       - Custom Mapping Function: tutorials/04_custom_mapping_function.md
       - Collapsing Threshold Models: tutorials/05_collapsing_threshold_models.md
+      - Ordinal Ratings Scales: tutorials/06_Discrete_scales.md
       - Likelihood Free Inference: tutorials/08_Starting_point_bias_SBI.md
   - API Reference: api.md
 
