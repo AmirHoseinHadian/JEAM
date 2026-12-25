@@ -13,7 +13,7 @@
       
       
       
-        <link rel="prev" href="../06_Discrete_scales/">
+        <link rel="prev" href="../07_Bayesian_Estimation/">
       
       
         <link rel="next" href="../../api/">
@@ -640,6 +640,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_Bayesian_Estimation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bayesian Estimation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1157,7 +1185,7 @@
 <span class="n">_</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_call</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"pip"</span><span class="p">,</span> <span class="s2">"install"</span><span class="p">,</span> <span class="s2">"--quiet"</span><span class="p">,</span> <span class="o">*</span><span class="n">packages</span><span class="p">])</span>
 </code></pre></div>
 <h2 id="1-import-required-packages">1. Import required packages</h2>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<p><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"KERAS_BACKEND"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"jax"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">bayesflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bf</span> <span class="c1"># To learn the posterior estimates of the parameters</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">keras</span>
@@ -1170,12 +1198,9 @@
 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BayesFlow </span><span class="si">{</span><span class="n">bf</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2"> | Keras backend = </span><span class="si">{</span><span class="n">keras</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">backend</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>INFO:jax._src.xla_bridge:Unable to initialize backend 'tpu': INTERNAL: Failed to open libtpu.so: dlopen(libtpu.so, 0x0001): tried: 'libtpu.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibtpu.so' (no such file), '/Users/khamir/mambaforge/envs/bayesflow/bin/../lib/libtpu.so' (no such file), '/usr/lib/libtpu.so' (no such file, not in dyld cache), 'libtpu.so' (no such file)
-INFO:jax._src.xla_bridge:Unable to initialize backend 'proxy': The 'proxy' backend requires the address of an IFRT Proxy server. Set it via the JAX_BACKEND_TARGET environment variable or the jax_backend_target config option, e.g. JAX_BACKEND_TARGET=grpc://localhost:29000.
-INFO:bayesflow:Using backend 'jax'
-
-
-BayesFlow 2.1.1 | Keras backend = jax
+    INFO:jax._src.xla_bridge:Unable to initialize backend 'proxy': The 'proxy' backend requires the address of an IFRT Proxy server. Set it via the JAX_BACKEND_TARGET environment variable or the jax_backend_target config option, e.g. JAX_BACKEND_TARGET=grpc://localhost:29000.
+    INFO:bayesflow:Using backend 'jax'</p>
+<div class="highlight"><pre><span></span><code>BayesFlow 2.1.1 | Keras backend = jax
 </code></pre></div>
 <h2 id="2-define-the-model-and-priors">2. Define the model and priors</h2>
 <p>To simulate data, we first need to define the model and priors over the model parameters. We assume a fixed threshold PSDM with unit diffusion coefficient (<span class="arithmatex">\(\sigma=1\)</span>) and six independent uniform priors. To estimate the distance of the starting point from the origin, we estimate the normalized distance relative to the decision threshold. Thus, the relative starting magnitude (<span class="arithmatex">\(r_z\)</span>) is the ratio of the distance from the origin to the decision threshold (i.e., <span class="arithmatex">\(r_z = \frac{\|z\|}{a}\)</span>). In other words, the starting point is a fraction <span class="arithmatex">\(r_z\)</span> of the decision threshold <span class="arithmatex">\(a\)</span>, so its distance from the center is <span class="arithmatex">\(\|z\| = a \times r_z\)</span>. Setting <span class="arithmatex">\(r_z&lt;1\)</span> keeps the starting point inside the boundary. </p>
