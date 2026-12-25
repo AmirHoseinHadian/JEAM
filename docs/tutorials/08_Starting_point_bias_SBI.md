@@ -41,11 +41,8 @@ from jeam.Models import ProjectedSphericalDiffusionModel as PSDM # To simulate d
 
 print(f"BayesFlow {bf.__version__} | Keras backend = {keras.backend.backend()}")
 ```
-
-    INFO:jax._src.xla_bridge:Unable to initialize backend 'tpu': INTERNAL: Failed to open libtpu.so: dlopen(libtpu.so, 0x0001): tried: 'libtpu.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OSlibtpu.so' (no such file), '/Users/khamir/mambaforge/envs/bayesflow/bin/../lib/libtpu.so' (no such file), '/usr/lib/libtpu.so' (no such file, not in dyld cache), 'libtpu.so' (no such file)
     INFO:jax._src.xla_bridge:Unable to initialize backend 'proxy': The 'proxy' backend requires the address of an IFRT Proxy server. Set it via the JAX_BACKEND_TARGET environment variable or the jax_backend_target config option, e.g. JAX_BACKEND_TARGET=grpc://localhost:29000.
     INFO:bayesflow:Using backend 'jax'
-
 
     BayesFlow 2.1.1 | Keras backend = jax
 
