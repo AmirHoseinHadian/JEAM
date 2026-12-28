@@ -576,9 +576,12 @@ def simulate_PHSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', d
     theta2_mu = np.arctan2(eta, muz)
     
     rt = 0
-    rphi = np.pi/4 # it is not important (just a dummpy value)
-    mux = norm_mu * np.sin(theta1_mu) * np.sin(theta2_mu) * np.cos(rphi)
-    muy = norm_mu * np.sin(theta1_mu) * np.sin(theta2_mu) * np.sin(rphi)
+    # rphi = np.pi/4 # it is not important (just a dummpy value)
+    # mux = norm_mu * np.sin(theta1_mu) * np.sin(theta2_mu) * np.cos(rphi)
+    # muy = norm_mu * np.sin(theta1_mu) * np.sin(theta2_mu) * np.sin(rphi)
+
+    mux = eta / np.sqrt(2)
+    muy = eta / np.sqrt(2)
 
     mu = np.array([mux, muy, muz, muw])
 
@@ -609,8 +612,12 @@ def simulate_PHSDM_trial(threshold, drift_vec, ndt, threshold_dynamic='fixed', d
             x += mu_t*dt + sigma*np.sqrt(dt)*np.random.randn(4)
             rt += dt
     
-    theta1 = np.arctan2(np.sqrt(x[0]**2 + x[1]**2), x[3])
-    theta2 = np.arctan2(np.sqrt(x[0]**2 + x[1]**2), x[2])   
+    # theta1 = np.arctan2(np.sqrt(x[0]**2 + x[1]**2), x[3])
+    # theta2 = np.arctan2(np.sqrt(x[0]**2 + x[1]**2), x[2]) 
+
+    rho = np.hypot(x[0], x[1])
+    theta1 = np.arctan2(np.hypot(x[2], rho), x[3])
+    theta2 = np.arctan2(rho, x[2]) 
     
     return ndt_t+rt, (theta1, theta2)
     
@@ -653,9 +660,12 @@ def simulate_custom_threshold_PHSDM_trial(threshold_function, drift_vec, ndt, s_
     theta2_mu = np.arctan2(eta, muz)
     
     rt = 0
-    rphi = np.pi/4 # it is not important (just a dummpy value)
-    mux = norm_mu * np.sin(theta1_mu) * np.sin(theta2_mu) * np.cos(rphi)
-    muy = norm_mu * np.sin(theta1_mu) * np.sin(theta2_mu) * np.sin(rphi)
+    # rphi = np.pi/4 # it is not important (just a dummpy value)
+    # mux = norm_mu * np.sin(theta1_mu) * np.sin(theta2_mu) * np.cos(rphi)
+    # muy = norm_mu * np.sin(theta1_mu) * np.sin(theta2_mu) * np.sin(rphi)
+
+    mux = eta / np.sqrt(2)
+    muy = eta / np.sqrt(2)
 
     mu = np.array([mux, muy, muz, muw])
 
@@ -675,7 +685,11 @@ def simulate_custom_threshold_PHSDM_trial(threshold_function, drift_vec, ndt, s_
         rt += dt
     
     
-    theta1 = np.arctan2(np.sqrt(x[0]**2 + x[1]**2), x[3])
-    theta2 = np.arctan2(np.sqrt(x[0]**2 + x[1]**2), x[2])   
+    # theta1 = np.arctan2(np.sqrt(x[0]**2 + x[1]**2), x[3])
+    # theta2 = np.arctan2(np.sqrt(x[0]**2 + x[1]**2), x[2]) 
+
+    rho = np.hypot(x[0], x[1])
+    theta1 = np.arctan2(np.hypot(x[2], rho), x[3])
+    theta2 = np.arctan2(rho, x[2])   
     
     return ndt_t+rt, (theta1, theta2)
