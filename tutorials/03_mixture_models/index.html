@@ -1338,6 +1338,17 @@
 </tr>
 </tbody>
 </table>
+<div class="highlight"><pre><span></span><code><span class="c1"># The mean estimated parameters </span>
+<span class="n">estimation_data</span><span class="p">[</span><span class="n">param_names</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>threshold           1.566146
+ndt                 0.256448
+drift_angle         0.016489
+drift_magnitude2    2.752205
+drift_magnitude4    2.427466
+p_guess             0.251301
+dtype: float64
+</code></pre></div>
 <hr />
 <h2 id="5-model-based-prediction-posterior-predictive-simulation">5. Model-based prediction (posterior predictive simulation)</h2>
 <p>We next perform <strong>posterior predictive simulations</strong> using the fitted parameters.
@@ -1454,26 +1465,28 @@ and stimulus difficulty.</p>
     <span class="k">return</span> <span class="n">g</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plot_metric</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="n">ylabel</span><span class="p">):</span>
-    <span class="n">sub</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="n">summary</span><span class="p">[</span><span class="s2">"metric"</span><span class="p">]</span> <span class="o">==</span> <span class="n">metric</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">sub</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">summary</span><span class="p">[</span><span class="s2">"metric"</span><span class="p">]</span> <span class="o">==</span> <span class="n">metric</span><span class="p">]</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">sub</span><span class="p">[</span><span class="s2">"setSize"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">levels</span><span class="p">))</span>
 
-    <span class="c1"># plot each source as a separate line with error bars</span>
-    <span class="k">for</span> <span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="p">),</span> <span class="n">sdf</span> <span class="ow">in</span> <span class="n">sub</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"source"</span><span class="p">]):</span>
-        <span class="n">sdf</span> <span class="o">=</span> <span class="n">sdf</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"setSize"</span><span class="p">)</span>
+    <span class="c1"># Slightly separate the two sources so both SEM bars remain visible.</span>
+    <span class="n">styles</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"Data"</span><span class="p">,</span> <span class="s2">"Observed"</span><span class="p">,</span> <span class="s2">"#172D49"</span><span class="p">,</span> <span class="s2">"o"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.02</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Prediction"</span><span class="p">,</span> <span class="s2">"Predicted"</span><span class="p">,</span> <span class="s2">"#159C99"</span><span class="p">,</span> <span class="s2">"s"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="k">for</span> <span class="n">source</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">marker</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">offset</span> <span class="ow">in</span> <span class="n">styles</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">sub</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">==</span> <span class="n">source</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"setSize"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">errorbar</span><span class="p">(</span>
-            <span class="n">sdf</span><span class="p">[</span><span class="s2">"setSize"</span><span class="p">],</span>
-            <span class="n">sdf</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">],</span>
-            <span class="n">yerr</span><span class="o">=</span><span class="n">sdf</span><span class="p">[</span><span class="s2">"sem"</span><span class="p">],</span>
-            <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span>
-            <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-            <span class="n">linestyle</span><span class="o">=</span><span class="s2">"-"</span> <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="s2">"Data"</span> <span class="k">else</span> <span class="s2">"--"</span><span class="p">,</span>
-            <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-            <span class="n">capsize</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+            <span class="n">x</span> <span class="o">+</span> <span class="n">offset</span><span class="p">,</span> <span class="n">rows</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">],</span> <span class="n">yerr</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="s2">"sem"</span><span class="p">],</span>
+            <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="n">marker</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="n">line</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.8</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+            <span class="n">markerfacecolor</span><span class="o">=</span><span class="n">color</span> <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="s2">"Data"</span> <span class="k">else</span> <span class="s2">"white"</span><span class="p">,</span>
+            <span class="n">markeredgewidth</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">elinewidth</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span> <span class="n">capsize</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
         <span class="p">)</span>
 
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Set size"</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">ylabel</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">levels</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">"Set size"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="n">ylabel</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">margins</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mf">0.09</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
     <span class="p">[</span>
@@ -1488,14 +1501,17 @@ and stimulus difficulty.</p>
 
 <span class="n">summary</span><span class="p">[</span><span class="s2">"setSize"</span><span class="p">]</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s2">"setSize"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
 
-<span class="n">plot_metric</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"rt"</span><span class="p">,</span> <span class="s2">"Mean RT (s)"</span><span class="p">)</span>
-<span class="n">plot_metric</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"abs_dev"</span><span class="p">,</span> <span class="s2">"Mean |deviation| (radians)"</span><span class="p">)</span>
+<span class="n">plot_metric</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"rt"</span><span class="p">,</span> <span class="s2">"Mean response time (s)"</span><span class="p">)</span>
+<span class="n">plot_metric</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"abs_dev"</span><span class="p">,</span> <span class="s2">"Mean absolute deviation (rad)"</span><span class="p">)</span>
+
+<span class="n">handles</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_legend_handles_labels</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
-<p><img alt="png" src="../../imgs/_outputs/output_19_0_mixture_models.png" /></p>
+<p><img alt="png" src="../../imgs/_outputs/pred_mixture.png" /></p>
 <hr />
 <h2 id="notes">Notes</h2>
 <ul>
