@@ -1156,7 +1156,7 @@
 </ul>
 <p>Both the <strong>drift magnitude</strong> of the diffusion component and the <strong>guessing probability</strong> are allowed to depend on memory set size, enabling the model to capture systematic effects of memory load on both response precision and guessing behavior.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">negative_log_likelihood</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">setSize</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
-    <span class="n">threshold</span> <span class="o">=</span>  <span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> 
+    <span class="n">threshold</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="n">ndt</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
     <span class="n">drift_angle</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
 
@@ -1171,16 +1171,21 @@
     <span class="c1"># Trial-wise drift vectors</span>
     <span class="n">drift_vectors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">outer</span><span class="p">(</span><span class="n">drift_magnitudes</span><span class="p">,</span> <span class="n">drift_direction</span><span class="p">)</span>
 
-    <span class="c1"># Weights of geussing process by set size</span>
+    <span class="c1"># Weights of guessing process by set size</span>
     <span class="n">p_guess</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">setSize</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
-    <span class="n">p_guess</span><span class="p">[</span><span class="n">setSize</span><span class="o">==</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span> 
-    <span class="n">p_guess</span><span class="p">[</span><span class="n">setSize</span><span class="o">==</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>    
+    <span class="n">p_guess</span><span class="p">[</span><span class="n">setSize</span> <span class="o">==</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">p_guess</span><span class="p">[</span><span class="n">setSize</span> <span class="o">==</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
 
-    <span class="n">non_guesing_pdf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">joint_lpdf</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">drift_vectors</span><span class="p">,</span> <span class="n">ndt</span><span class="p">,</span> <span class="n">threshold</span><span class="p">))</span>
-    <span class="n">gussing_pdf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">joint_lpdf</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,)),</span> <span class="n">ndt</span><span class="p">,</span> <span class="n">threshold</span><span class="p">))</span>
+    <span class="c1"># Component log-likelihoods</span>
+    <span class="n">logpdf_non_guess</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">joint_lpdf</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">drift_vectors</span><span class="p">,</span> <span class="n">ndt</span><span class="p">,</span> <span class="n">threshold</span><span class="p">)</span>
+    <span class="n">logpdf_guess</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">joint_lpdf</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,)),</span> <span class="n">ndt</span><span class="p">,</span> <span class="n">threshold</span><span class="p">)</span>
 
-    <span class="n">mixture_pdf</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p_guess</span><span class="p">)</span> <span class="o">*</span> <span class="n">non_guesing_pdf</span> <span class="o">+</span> <span class="n">p_guess</span> <span class="o">*</span> <span class="n">gussing_pdf</span>
-    <span class="n">logpdf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">mixture_pdf</span><span class="p">)</span>
+    <span class="c1"># Mixture log-likelihood</span>
+    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+        <span class="n">logpdf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="o">-</span><span class="n">p_guess</span><span class="p">)</span> <span class="o">+</span> <span class="n">logpdf_non_guess</span><span class="p">,</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p_guess</span><span class="p">)</span> <span class="o">+</span> <span class="n">logpdf_guess</span>
+        <span class="p">)</span>
 
     <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">logpdf</span><span class="p">)</span>
 </code></pre></div>
@@ -1341,12 +1346,12 @@
 <div class="highlight"><pre><span></span><code><span class="c1"># The mean estimated parameters </span>
 <span class="n">estimation_data</span><span class="p">[</span><span class="n">param_names</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>threshold           1.566146
-ndt                 0.256448
-drift_angle         0.016489
-drift_magnitude2    2.752205
-drift_magnitude4    2.427466
-p_guess             0.251301
+<div class="highlight"><pre><span></span><code>threshold           1.56
+ndt                 0.25
+drift_angle         0.03
+drift_magnitude2    2.72
+drift_magnitude4    2.42
+p_guess             0.24
 dtype: float64
 </code></pre></div>
 <hr />
