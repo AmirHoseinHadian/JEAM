@@ -88,32 +88,37 @@ Both the **drift magnitude** of the diffusion component and the **guessing proba
 
 ```python
 def negative_log_likelihood(params, rt, theta, setSize, model):
-    threshold =  params[0] 
+    threshold = params[0]
     ndt = params[1]
     drift_angle = params[2]
-    
+
     drift_direction = np.array([np.cos(drift_angle), 
                                 np.sin(drift_angle)])
-    
+
     # Drift magnitudes by set size
     drift_magnitudes = np.empty(setSize.shape)
     drift_magnitudes[setSize == 2] = params[3]
     drift_magnitudes[setSize == 4] = params[4]
-    
+
     # Trial-wise drift vectors
     drift_vectors = np.outer(drift_magnitudes, drift_direction)
-    
-    # Weights of geussing process by set size
+
+    # Weights of guessing process by set size
     p_guess = np.empty(setSize.shape)
-    p_guess[setSize==2] = 0 
-    p_guess[setSize==4] = params[5]    
-    
-    non_guesing_pdf = np.exp(model.joint_lpdf(rt, theta, drift_vectors, ndt, threshold))
-    gussing_pdf = np.exp(model.joint_lpdf(rt, theta, np.zeros((2,)), ndt, threshold))
-    
-    mixture_pdf = (1 - p_guess) * non_guesing_pdf + p_guess * gussing_pdf
-    logpdf = np.log(mixture_pdf)
-    
+    p_guess[setSize == 2] = 0
+    p_guess[setSize == 4] = params[5]
+
+    # Component log-likelihoods
+    logpdf_non_guess = model.joint_lpdf(rt, theta, drift_vectors, ndt, threshold)
+    logpdf_guess = model.joint_lpdf(rt, theta, np.zeros((2,)), ndt, threshold)
+
+    # Mixture log-likelihood
+    with np.errstate(divide="ignore"):
+        logpdf = np.logaddexp(
+            np.log1p(-p_guess) + logpdf_non_guess,
+            np.log(p_guess) + logpdf_guess
+        )
+
     return -np.sum(logpdf)
 ```
 
@@ -205,12 +210,12 @@ estimation_data[param_names].mean()
 
 
 
-    threshold           1.566146
-    ndt                 0.256448
-    drift_angle         0.016489
-    drift_magnitude2    2.752205
-    drift_magnitude4    2.427466
-    p_guess             0.251301
+    threshold           1.56
+    ndt                 0.25
+    drift_angle         0.03
+    drift_magnitude2    2.72
+    drift_magnitude4    2.42
+    p_guess             0.24
     dtype: float64
 
 
