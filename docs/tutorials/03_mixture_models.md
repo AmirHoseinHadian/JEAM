@@ -195,6 +195,26 @@ estimation_data
 |  4 |               5 | 3961.68 | 7935.35 | 7972.76 |     1.37763 | 0.128847 |    0.020625   |            2.44562 |            2.20333 | 0.287797  |
 |  5 |               6 | 4376.61 | 8765.21 | 8802.6  |     1.57959 | 0.167219 |    0.0106277  |            2.34714 |            2.17065 | 0.229419  |
 
+
+
+```python
+# The mean estimated parameters 
+estimation_data[param_names].mean()
+```
+
+
+
+
+    threshold           1.566146
+    ndt                 0.256448
+    drift_angle         0.016489
+    drift_magnitude2    2.752205
+    drift_magnitude4    2.427466
+    p_guess             0.251301
+    dtype: float64
+
+
+
 ---
 
 ## 5. Model-based prediction (posterior predictive simulation)
@@ -288,26 +308,28 @@ def summarize(df, value_col, source_name):
 
 ```python
 def plot_metric(ax, metric, ylabel):
-    sub = summary[summary["metric"] == metric].copy()
+    sub = summary.loc[summary["metric"] == metric]
+    levels = np.sort(sub["setSize"].unique())
+    x = np.arange(len(levels))
 
-    # plot each source as a separate line with error bars
-    for (source, ), sdf in sub.groupby(["source"]):
-        sdf = sdf.sort_values("setSize")
+    # Slightly separate the two sources so both SEM bars remain visible.
+    styles = [
+        ("Data", "Observed", "#172D49", "o", "-", -0.02),
+        ("Prediction", "Predicted", "#159C99", "s", "--", 0.02),
+    ]
+    for source, label, color, marker, line, offset in styles:
+        rows = sub.loc[sub["source"] == source].set_index("setSize").reindex(levels)
         ax.errorbar(
-            sdf["setSize"],
-            sdf["mean"],
-            yerr=sdf["sem"],
-            marker="o",
-            linewidth=2,
-            linestyle="-" if source == "Data" else "--",
-            label=f"{source}",
-            capsize=3,
+            x + offset, rows["mean"], yerr=rows["sem"],
+            color=color, marker=marker, linestyle=line, lw=1.8, markersize=5,
+            markerfacecolor=color if source == "Data" else "white",
+            markeredgewidth=1.3, elinewidth=1.1, capsize=2.5, label=label,
         )
 
-    ax.set_xlabel("Set size")
-    ax.set_ylabel(ylabel)
-    ax.legend(frameon=False)
-    ax.set_xticks([2, 4], [2, 4])
+    ax.set_xticks(x, labels=levels)
+    ax.set(xlabel="Set size", ylabel=ylabel)
+    ax.margins(x=0.07, y=0.09)
+    ax.spines[["top", "right"]].set_visible(False)
 ```
 
 
@@ -328,17 +350,20 @@ summary["setSize"] = summary["setSize"].astype(int)
 
 
 ```python
-fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
+fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
 
-plot_metric(axes[0], "rt", "Mean RT (s)")
-plot_metric(axes[1], "abs_dev", "Mean |deviation| (radians)")
+plot_metric(axes[0], "rt", "Mean response time (s)")
+plot_metric(axes[1], "abs_dev", "Mean absolute deviation (rad)")
+
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="outside lower center", ncol=2, frameon=False, fontsize=10)
 
 plt.show()
 ```
 
 
     
-![png](../imgs/_outputs/output_19_0_mixture_models.png)
+![png](../imgs/_outputs/pred_mixture.png)
     
 
 
