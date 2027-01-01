@@ -198,7 +198,7 @@ bounds = [
     (0.05, 5.0),  # threshold
     (0.0, 2.0),   # non-decision time
     (0.0, 5.0),   # drift magnitude
-    (0.0, 1.0),   # utility power
+    (0.0, 2.0),   # utility power
 ]
 
 param_names = ["threshold", "ndt", "drift_magnitude", "utility_power"]
@@ -224,10 +224,10 @@ for name, value in zip(param_names, result.x):
     print(f"{name}: {value:.3f}")
 ```
 
-    threshold: 2.878
-    ndt: 0.319
-    drift_magnitude: 1.972
-    utility_power: 0.475
+    threshold: 3.062
+    ndt: 0.253
+    drift_magnitude: 2.071
+    utility_power: 0.464
 
 
 If the model is identifiable for this configuration and the optimizer converges well, the recovered parameters should be close to the simulation values used above.
