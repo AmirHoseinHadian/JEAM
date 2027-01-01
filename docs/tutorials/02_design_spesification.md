@@ -221,14 +221,17 @@ estimation_data
 estimation_data[param_names].mean()
 ```
 
-threshold_speed       0.903710
-threshold_accuracy    1.286906
-ndt                   0.332393
-drift_angle          -0.003474
-drift_magnitude15     3.412350
-drift_magnitude30     2.289870
-drift_magnitude45     1.233874
-dtype: float64
+
+
+
+    threshold_speed       0.903710
+    threshold_accuracy    1.286906
+    ndt                   0.332393
+    drift_angle          -0.003474
+    drift_magnitude15     3.412350
+    drift_magnitude30     2.289870
+    drift_magnitude45     1.233874
+    dtype: float64
 
 ---
 
