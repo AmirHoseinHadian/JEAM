@@ -683,8 +683,7 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Drift vector (trial-wise)">
-      <ul class="md-nav__list">
+</li>
         
           <li class="md-nav__item">
   <a href="#simulate" class="md-nav__link">
@@ -701,17 +700,12 @@
     </nav>
   
 </li>
-        
-      </ul>
-    </nav>
-  
-</li>
       
         <li class="md-nav__item">
-  <a href="#5-optional-visualize-simulated-data" class="md-nav__link">
+  <a href="#5-visualize-simulated-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. (Optional) Visualize simulated data
+        5. Visualize simulated data
       
     </span>
   </a>
@@ -719,10 +713,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-define-the-likelihood-with-the-custom-mapping" class="md-nav__link">
+  <a href="#6-define-the-likelihood-function" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Define the likelihood with the custom mapping
+        6. Define the likelihood function
       
     </span>
   </a>
@@ -1019,8 +1013,7 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Drift vector (trial-wise)">
-      <ul class="md-nav__list">
+</li>
         
           <li class="md-nav__item">
   <a href="#simulate" class="md-nav__link">
@@ -1037,17 +1030,12 @@
     </nav>
   
 </li>
-        
-      </ul>
-    </nav>
-  
-</li>
       
         <li class="md-nav__item">
-  <a href="#5-optional-visualize-simulated-data" class="md-nav__link">
+  <a href="#5-visualize-simulated-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. (Optional) Visualize simulated data
+        5. Visualize simulated data
       
     </span>
   </a>
@@ -1055,10 +1043,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-define-the-likelihood-with-the-custom-mapping" class="md-nav__link">
+  <a href="#6-define-the-likelihood-function" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Define the likelihood with the custom mapping
+        6. Define the likelihood function
       
     </span>
   </a>
@@ -1182,30 +1170,39 @@
 <p>This tutorial demonstrates how to define a <strong>custom mapping function</strong> that maps <strong>trial-wise stimuli</strong> to <strong>trial-wise model parameters</strong>.<br />
 The example uses a pricing paradigm in which, on each trial, a participant evaluates a lottery that pays an outcome <code>x</code> with probability <code>p</code> (otherwise <span class="arithmatex">\(0\)</span>) and reports a <strong>willingness-to-pay (WTP)</strong> on a bounded scale from <span class="arithmatex">\(\$ 0\)</span> to <span class="arithmatex">\(\$ 20\)</span>.</p>
 <p>To model this scenario, we use a <strong>Projected Spherical Diffusion Model (PSDM)</strong> and combine it with a simple <strong>utility function</strong> so that the <strong>drift direction</strong> (angle) varies by trial as a function of the subjective utility of the presented lottery.</p>
-<hr />
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="k">if</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"jeam"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">check_call</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> 
+         <span class="s2">"-m"</span><span class="p">,</span> 
+         <span class="s2">"pip"</span><span class="p">,</span> 
+         <span class="s2">"install"</span><span class="p">,</span> 
+         <span class="s2">"--quiet"</span><span class="p">,</span> 
+         <span class="s2">"git+https://github.com/AmirHoseinHadian/JEAM.git@main"</span><span class="p">]</span>
+    <span class="p">)</span>
+</code></pre></div>
 <h2 id="1-import-required-packages">1. Import required packages</h2>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">differential_evolution</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">jeam.Models.Spherical</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProjectedSphericalDiffusionModel</span> <span class="k">as</span> <span class="n">PSDM</span>
 </code></pre></div>
-<p>(Optional, for visualization)</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
-</code></pre></div>
-<hr />
 <h2 id="2-create-a-projected-spherical-diffusion-model">2. Create a projected spherical diffusion model</h2>
 <p>This model is useful for <strong>bounded response scales</strong>, which often are employed in the estimation or valuation tasks. </p>
-<div class="highlight"><pre><span></span><code><span class="n">model</span> <span class="o">=</span> <span class="n">PSDM</span><span class="p">(</span><span class="n">threshold_dynamic</span><span class="o">=</span><span class="s2">"fixed"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">model</span> <span class="o">=</span> <span class="n">PSDM</span><span class="p">(</span><span class="n">threshold_dynamic</span><span class="o">=</span><span class="s1">'fixed'</span><span class="p">)</span>
 </code></pre></div>
-<hr />
 <h2 id="3-generate-trial-wise-lotteries">3. Generate trial-wise lotteries</h2>
 <p>In each trial, a lottery with probability of winning <span class="arithmatex">\(p \in [0.1, 0.9]\)</span> and outcome <span class="arithmatex">\(x \in [10, 20]\)</span> is presented.</p>
 <div class="highlight"><pre><span></span><code><span class="n">n_sample</span> <span class="o">=</span> <span class="mi">500</span>
 <span class="n">probability</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="n">n_sample</span><span class="p">)</span>
 <span class="n">outcome</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">n_sample</span><span class="p">)</span>
 </code></pre></div>
-<hr />
 <h2 id="4-define-the-custom-mapping-and-simulate-data">4. Define the custom mapping and simulate data</h2>
 <h3 id="mapping-probability-and-outcome-to-drift-angle">Mapping probability and outcome to drift angle</h3>
 <p>We map utility to a drift angle <span class="arithmatex">\(\theta_{\mu}\)</span> over the response range:</p>
@@ -1214,37 +1211,39 @@ The example uses a pricing paradigm in which, on each trial, a participant evalu
 = p \times \big(\frac{x}{20}\big)^{\alpha} \times \pi,
 \]</div>
 <p>where <span class="arithmatex">\(\alpha\)</span> is a utility power parameter. This mapping function is introduced by <a href="https://doi.org/10.1037/rev0000215">Kvam &amp; Busemeyer (2020)</a></p>
-<div class="highlight"><pre><span></span><code><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s1">'constrained'</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">get_layout_engine</span><span class="p">()</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">wspace</span><span class="o">=</span><span class="mf">0.13</span><span class="p">)</span>
+
 <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+<span class="n">styles</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="s2">"#172D49"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span>
+    <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="s2">"#159C99"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">),</span>
+    <span class="p">(</span><span class="mf">0.7</span><span class="p">,</span> <span class="s2">"#BA4B21"</span><span class="p">,</span> <span class="s2">"-."</span><span class="p">),</span>
+<span class="p">]</span>
 
-<span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Utility power $(\alpha) = 0.5$"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Drift angle $(\theta_{\mu})$"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Outcome $(x)$"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">alpha</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">]):</span>
+    <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">styles</span><span class="p">:</span>
+        <span class="n">theta_mu</span> <span class="o">=</span> <span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">/</span> <span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">theta_mu</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="n">line</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">rf</span><span class="s2">"$p = </span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">$"</span><span class="p">)</span>
 
-<span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Utility power $(\alpha) = 1.0$"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mi">1</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mi">1</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mi">1</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Outcome $(x)$"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"Utility power $\alpha = </span><span class="si">{</span><span class="n">alpha</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">$"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="sa">r</span><span class="s2">"Outcome ($x$)"</span><span class="p">,</span> <span class="n">xticks</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 
-<span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Utility power $(\alpha) = 1.5$"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mf">0.7</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span><span class="o">/</span><span class="mi">20</span><span class="p">)</span><span class="o">**</span><span class="mf">1.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">);</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"Outcome $(x)$"</span><span class="p">);</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="sa">r</span><span class="s2">"Drift angle $\theta_\mu$ (rad)"</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">2.3</span><span class="p">))</span>
+<span class="n">handles</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_legend_handles_labels</span><span class="p">()</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="p">,</span> <span class="n">labels</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+           <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">handlelength</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
+<p><img alt="png" src="../../imgs/_outputs/drift_mapping_function.png" /></p>
 <h3 id="drift-vector-trial-wise">Drift vector (trial-wise)</h3>
 <p>Given a drift magnitude <span class="arithmatex">\(\|\mu\|\)</span>, the trial-wise drift vectors are:</p>
 <div class="arithmatex">\[
 \mu = \|\mu\| \times [\cos(\theta_{\mu}),\ \sin(\theta_{\mu})].
 \]</div>
-<h4 id="simulate">Simulate</h4>
+<h3 id="simulate">Simulate</h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Ground-truth parameters</span>
 <span class="n">threshold</span> <span class="o">=</span> <span class="mf">3.0</span>
 <span class="n">utility_power</span> <span class="o">=</span> <span class="mf">0.5</span>
@@ -1269,24 +1268,65 @@ The example uses a pricing paradigm in which, on each trial, a participant evalu
 
 <span class="n">sim_data</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 </code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;"></th>
+<th style="text-align: right;">rt</th>
+<th style="text-align: right;">response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.206</td>
+<td style="text-align: right;">2.08265</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2.938</td>
+<td style="text-align: right;">1.76111</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.611</td>
+<td style="text-align: right;">0.876574</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.018</td>
+<td style="text-align: right;">1.89183</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.127</td>
+<td style="text-align: right;">0.764662</td>
+</tr>
+</tbody>
+</table>
 <p>The simulated dataset contains:
 - <code>rt</code>: response times
 - <code>response</code>: model responses on the model scale (radians). </p>
 <p><strong>Note:</strong> For WTP on <span class="arithmatex">\([0, 20]\)</span>, you can convert via:  <span class="arithmatex">\(\text{WTP} = \text{response}/\pi \times 20\)</span>.</p>
-<hr />
-<h2 id="5-optional-visualize-simulated-data">5. (Optional) Visualize simulated data</h2>
-<div class="highlight"><pre><span></span><code><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
+<h2 id="5-visualize-simulated-data">5. Visualize simulated data</h2>
+<div class="highlight"><pre><span></span><code><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"constrained"</span><span class="p">)</span>
 
-<span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">121</span><span class="p">)</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">sim_data</span><span class="p">[</span><span class="s2">"rt"</span><span class="p">],</span> <span class="n">stat</span><span class="o">=</span><span class="s2">"density"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Response times"</span><span class="p">)</span>
+<span class="c1"># Convert the simulated response angle to willingness to pay on the original scale.</span>
+<span class="n">wtp</span> <span class="o">=</span> <span class="n">sim_data</span><span class="p">[</span><span class="s2">"response"</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">max_response_range</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+    <span class="n">axes</span><span class="p">,</span> <span class="p">[</span><span class="n">sim_data</span><span class="p">[</span><span class="s2">"rt"</span><span class="p">],</span> <span class="n">wtp</span><span class="p">],</span> <span class="p">[</span><span class="s2">"Response time (s)"</span><span class="p">,</span> <span class="s2">"Willingness to pay"</span><span class="p">]</span>
+<span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#197C80"</span><span class="p">,</span>
+            <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Density"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 
-<span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">122</span><span class="p">)</span>
-<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">sim_data</span><span class="p">[</span><span class="s2">"response"</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="mi">20</span><span class="p">,</span> <span class="n">stat</span><span class="o">=</span><span class="s2">"density"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"WTP (mapped from response)"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_response_range</span><span class="p">),</span> <span class="n">xticks</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_response_range</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
-<hr />
-<h2 id="6-define-the-likelihood-with-the-custom-mapping">6. Define the likelihood with the custom mapping</h2>
+<p><img alt="png" src="../../imgs/_outputs/sim_data_mapping.png" /></p>
+<h2 id="6-define-the-likelihood-function">6. Define the likelihood function</h2>
 <p>To estimate parameters, we define a negative log-likelihood.<br />
 Critically, the <strong>custom mapping</strong> (probabilities and outcomes → drift angles → drift vectors) is recomputed inside the likelihood function.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">negative_log_likelihood</span><span class="p">(</span><span class="n">params</span><span class="p">,</span> <span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">probability</span><span class="p">,</span> <span class="n">outcome</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
@@ -1306,7 +1346,6 @@ Critically, the <strong>custom mapping</strong> (probabilities and outcomes → 
     <span class="n">logpdf</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">joint_lpdf</span><span class="p">(</span><span class="n">rt</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">drift_vectors</span><span class="p">,</span> <span class="n">ndt</span><span class="p">,</span> <span class="n">threshold</span><span class="p">)</span>
     <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">logpdf</span><span class="p">)</span>
 </code></pre></div>
-<hr />
 <h2 id="7-estimate-parameters-using-differential-evolution">7. Estimate parameters using differential evolution</h2>
 <div class="highlight"><pre><span></span><code><span class="n">bounds</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span>  <span class="c1"># threshold</span>
@@ -1329,13 +1368,16 @@ Critically, the <strong>custom mapping</strong> (probabilities and outcomes → 
     <span class="p">),</span>
 <span class="p">)</span>
 </code></pre></div>
-<hr />
 <h2 id="8-inspect-recovered-parameters">8. Inspect recovered parameters</h2>
 <div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">param_names</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">x</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
+<div class="highlight"><pre><span></span><code>threshold: 2.878
+ndt: 0.319
+drift_magnitude: 1.972
+utility_power: 0.475
+</code></pre></div>
 <p>If the model is identifiable for this configuration and the optimizer converges well, the recovered parameters should be close to the simulation values used above.</p>
-<hr />
 <h2 id="notes">Notes</h2>
 <ul>
 <li>Custom mapping functions enable flexible model specification for stimulus dependent modulation of the models parameters.</li>
@@ -1343,10 +1385,9 @@ Critically, the <strong>custom mapping</strong> (probabilities and outcomes → 
 <li>The same pattern extends naturally to other JEAM models and other parameters of the models.</li>
 <li>A parameter recovery study based on the task design and mapping function is required to ensure that the parameters are identifiable.</li>
 </ul>
-<hr />
 <h2 id="reference">Reference</h2>
 <ul>
-<li>Kvam, P. D., &amp; Busemeyer, J. R. (2020). A distributional and dynamic theory of pricing and preference. Psychological Review, 127(6), 1053–1078. <a href="https://doi.org/10.1037/rev0000215">https://doi.org/10.1037/rev0000215</a></li>
+<li>Kvam, P. D., &amp; Busemeyer, J. R. (2020). A distributional and dynamic theory of pricing and preference. <em>Psychological Review</em>, 127(6), 1053–1078. <a href="https://doi.org/10.1037/rev0000215">https://doi.org/10.1037/rev0000215</a></li>
 </ul>
 
 
