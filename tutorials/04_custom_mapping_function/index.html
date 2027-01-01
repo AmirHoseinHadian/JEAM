@@ -1337,7 +1337,7 @@ Critically, the <strong>custom mapping</strong> (probabilities and outcomes → 
     <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span>  <span class="c1"># threshold</span>
     <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span>   <span class="c1"># non-decision time</span>
     <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span>   <span class="c1"># drift magnitude</span>
-    <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>   <span class="c1"># utility power</span>
+    <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span>   <span class="c1"># utility power</span>
 <span class="p">]</span>
 
 <span class="n">param_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="s2">"ndt"</span><span class="p">,</span> <span class="s2">"drift_magnitude"</span><span class="p">,</span> <span class="s2">"utility_power"</span><span class="p">]</span>
@@ -1358,10 +1358,10 @@ Critically, the <strong>custom mapping</strong> (probabilities and outcomes → 
 <div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">param_names</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">x</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>threshold: 2.878
-ndt: 0.319
-drift_magnitude: 1.972
-utility_power: 0.475
+<div class="highlight"><pre><span></span><code>threshold: 3.062
+ndt: 0.253
+drift_magnitude: 2.071
+utility_power: 0.464
 </code></pre></div>
 <p>If the model is identifiable for this configuration and the optimizer converges well, the recovered parameters should be close to the simulation values used above.</p>
 <h2 id="notes">Notes</h2>
