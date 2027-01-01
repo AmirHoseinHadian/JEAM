@@ -82,20 +82,20 @@ The simulated dataset contains:
 
 
 ```python
-plt.figure(figsize=(9, 4), layout='constrained')
+axis_labels = ["Response time (s)", "Response angle (rad)"]
+fig, axes = plt.subplots(1, 2, figsize=(9, 4), layout="constrained")
+for ax, col, label in zip(axes, ['rt', 'response'], axis_labels):
+    ax.hist(sim_data[col], bins=20, density=True, color="#197C80", edgecolor="white")
+    ax.set(xlabel=label, ylabel="Density")
+    ax.spines[["top", "right"]].set_visible(False)
+axes[1].set_xlim(-np.pi, np.pi)
 
-plt.subplot(121)
-sns.histplot(sim_data['rt'], stat='density')
-plt.xlabel("Response time")
-
-plt.subplot(122)
-sns.histplot(sim_data['response'], stat='density')
-plt.xlabel("Response angle (radians)");
+plt.show()
 ```
 
 
     
-![png](../imgs/_outputs/output_10_1_quick_start.png)
+![png](../imgs/_outputs/sim_data_quick_start.png)
     
 
 
