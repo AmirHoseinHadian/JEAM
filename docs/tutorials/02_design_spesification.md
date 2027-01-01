@@ -216,6 +216,20 @@ estimation_data
 |           210 | 303.888  |  621.777 |  650.876 |          0.894596 |             1.1362   | 0.368374 |   -0.0905744  |             3.27711 |             2.2957  |            1.26796  |
 
 
+```python
+# The mean estimated parameters 
+estimation_data[param_names].mean()
+```
+
+threshold_speed       0.903710
+threshold_accuracy    1.286906
+ndt                   0.332393
+drift_angle          -0.003474
+drift_magnitude15     3.412350
+drift_magnitude30     2.289870
+drift_magnitude45     1.233874
+dtype: float64
+
 ---
 
 ## 5. Model-based prediction (posterior predictive simulation)
@@ -313,25 +327,28 @@ def summarize(df, value_col, source_name):
 
 ```python
 def plot_metric(ax, metric, ylabel):
-    sub = summary[summary["metric"] == metric].copy()
+    sub = summary.loc[summary["metric"] == metric]
+    levels = np.sort(sub["jitter"].unique())
 
-    # plot each (source × condition) as a separate line with error bars
-    for (source, condition), sdf in sub.groupby(["source", "condition"]):
-        sdf = sdf.sort_values("jitter")
-        ax.errorbar(
-            sdf["jitter"],
-            sdf["mean"],
-            yerr=sdf["sem"],
-            marker="o",
-            linewidth=2,
-            linestyle="-" if source == "Data" else "--",
-            label=f"{source} ({condition})",
-            capsize=3,
-        )
+    # Offset the markers slightly so overlapping means and SEMs remain visible.
+    x = np.arange(len(levels))
+    sources = [("Data", "Observed", "#172D49"), ("Prediction", "Predicted", "#159C99")]
+    conditions = [("Accuracy", "o", "-", -0.06), ("Speed", "s", "--", 0.06)]
+    for condition, marker, line, offset in conditions:
+        for (source, label, color), shift in zip(sources, [-0.03, 0.03]):
+            rows = sub[(sub["condition"] == condition) & (sub["source"] == source)]
+            rows = rows.set_index("jitter").reindex(levels)
+            ax.errorbar(
+                x + offset + shift, rows["mean"], yerr=rows["sem"],
+                color=color, marker=marker, linestyle=line, lw=1.8, markersize=5,
+                markerfacecolor=color if condition == "Accuracy" else "white", markeredgewidth=1.3,
+                elinewidth=1.1, capsize=2.5, label=f"{label} ({condition.lower()})",
+            )
 
-    ax.set_xlabel("Difficulty (jitter, degrees)")
-    ax.set_ylabel(ylabel)
-    ax.legend(frameon=False)
+    ax.set_xticks(x, labels=levels)
+    ax.set(xlabel="Stimulus jitter (°)", ylabel=ylabel)
+    ax.margins(x=0.07, y=0.09)
+    ax.spines[["top", "right"]].set_visible(False)
 ```
 
 
@@ -354,17 +371,20 @@ We focus on two key summary measures: **mean response time**, which indexes resp
 
 
 ```python
-fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
+fig, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
 
-plot_metric(axes[0], "rt", "Mean RT (s)")
-plot_metric(axes[1], "abs_dev", "Mean |deviation| (radians)")
+plot_metric(axes[0], "rt", "Mean response time (s)")
+plot_metric(axes[1], "abs_dev", "Mean absolute deviation (rad)")
+
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="outside lower center", ncol=4, frameon=False, fontsize=9)
 
 plt.show()
 ```
 
 
     
-![png](../imgs/_outputs/output_21_0_design_specification.png)
+![png](../imgs/_outputs/pred_design_specification.png)
     
 
 
@@ -372,10 +392,8 @@ plt.show()
 
 ## Notes
 
-- This pattern—mapping design factors to different model parameters—scales to more complex designs
-  (e.g., stimulus-specific drifts, participant-level covariates, hierarchical extensions).
-- The key idea is to construct **trial-wise parameters** (like `drift_vectors`) and to route trials
-  to condition-specific parameters (like thresholds) inside the likelihood.
+- This pattern—mapping design factors to different model parameters—scales to more complex designs (e.g., stimulus-specific drifts, participant-level covariates, hierarchical extensions).
+- The key idea is to construct **trial-wise parameters** (like `drift_vectors`) and to route trials to condition-specific parameters (like thresholds) inside the likelihood.
   
 ---
 
