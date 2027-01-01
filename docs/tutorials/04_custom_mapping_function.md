@@ -6,23 +6,6 @@ The example uses a pricing paradigm in which, on each trial, a participant evalu
 
 To model this scenario, we use a **Projected Spherical Diffusion Model (PSDM)** and combine it with a simple **utility function** so that the **drift direction** (angle) varies by trial as a function of the subjective utility of the presented lottery.
 
-
-```python
-import importlib.util
-import subprocess
-import sys
-
-if importlib.util.find_spec("jeam") is None:
-    subprocess.check_call(
-        [sys.executable, 
-         "-m", 
-         "pip", 
-         "install", 
-         "--quiet", 
-         "git+https://github.com/AmirHoseinHadian/JEAM.git@main"]
-    )
-```
-
 ## 1. Import required packages
 
 
